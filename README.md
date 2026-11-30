@@ -2,6 +2,8 @@
 
 I study Computer Science at the University of Hong Kong. This portfolio brings together the software I build, the ideas I write about, and my work outside the classroom, from coaching basketball and volleyball to volunteering in rural communities across India.
 
+[Visit my portfolio](https://portfolio-website.siddharth-singh341710.workers.dev/)
+
 ## Selected projects
 
 - **Smart Public Transport Advisor** models Hong Kong’s MTR and bus routes as a graph. Pick two stops and compare journeys by travel time, fare, or number of transfers. Built with Python, A* search, and PyQt6 as part of an HKU team project. [Project repository](https://github.com/rohanasrani3/COMP1110-Smart-Public-Transport-Advisor-GroupG-02-)
