@@ -41,6 +41,7 @@ const projectLinks: LinkItem[] = [
   { label: "Boolean Expression Evaluator", href: "/projects#boolean-evaluator" },
   { label: "Smart Public Transport Advisor", href: "/projects#smart-transport-advisor" },
   { label: "Terminus", href: "/projects#terminus-game" },
+  { label: "Game Library", href: "/projects#game-library" },
 ];
 
 const volunteeringLinks: LinkItem[] = [
