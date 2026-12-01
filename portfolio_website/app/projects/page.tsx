@@ -40,6 +40,15 @@ export default function ProjectsPage() {
       role: "Game context implementation",
       link: "https://github.com/ashutoshjalan23/HKU-Terminus-COMP2113-Group-project",
     },
+    {
+      id: "game-library",
+      title: "Game Library",
+      description:
+        "A personal game library that turns Pokémon save files into Pokédex records, team checkpoints, and Hall of Fame collections, with encrypted journal sync across devices.",
+      tags: ["JavaScript", "Web Crypto", "Cloudflare Workers", "D1"],
+      role: "",
+      link: "https://github.com/siddharth-singh34/game-library",
+    },
   ];
 
   return (
