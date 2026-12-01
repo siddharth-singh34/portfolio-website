@@ -67,4 +67,12 @@ export const projects: Project[] = [
     description: "Parse and evaluate Boolean expressions in Java and generate complete truth tables.",
     tags: ["Java", "Parsing", "Boolean Logic"],
   },
+  {
+    id: "aston-villa-league-analysis",
+    title: "Aston Villa League Analysis",
+    kind: "ISC Mathematics project · 2024",
+    status: "Completed",
+    description: "Built a multiple regression model to examine how points, goal difference, and wins related to Aston Villa’s final league position across five seasons from 2019 to 2024.",
+    tags: ["Regression", "Data Analysis"],
+  },
 ];

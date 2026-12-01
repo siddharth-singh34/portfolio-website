@@ -160,7 +160,15 @@ export default function EducationPage() {
             <h3 className="mt-2 text-xl font-semibold">Justransform</h3>
             <p className="mt-3 text-sm leading-7 text-muted">Learned SQL and web development during a short data-integration internship.</p>
           </article>
-          <p className="mt-5 text-sm text-muted">Additional coursework · Harvard’s CS50</p>
+        </section>
+        <section className="mt-12" aria-labelledby="coursework-title">
+          <h2 id="coursework-title" className="portfolio-section-title">Selected coursework</h2>
+          <ul className="portfolio-card space-y-3 p-6 text-sm text-fg-soft">
+            <li>HKU · Computer Programming (COMP1117)</li>
+            <li>HKU · Artificial Intelligence Literacy I (AILT1001)</li>
+            <li>HKU · University Mathematics II (MATH1013)</li>
+            <li>Harvard’s CS50</li>
+          </ul>
         </section>
       </div>
     </main>
