@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 
 import Skills from "../components/Skills";
@@ -8,6 +9,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+export const metadata: Metadata = { title: "Education and experience", alternates: { canonical: "/education" } };
 
 export default function EducationPage() {
   const schools = [
@@ -43,8 +46,8 @@ export default function EducationPage() {
       name: "The University of Hong Kong",
       website: "https://www.hku.hk/",
       bgImage: "/HKU-campus.png",
-      degree: "Bachelor of Engineering - BE, Computer Science",
-      dates: "Sep 2025 – May 2029",
+      degree: "Bachelor of Engineering in Computer Science · School of Computing and Data Science",
+      dates: "Sep 2025 – May 2029 (expected)",
       grade: "",
       activities: [
         "Event Coordinator of South Asian Society",
@@ -71,30 +74,27 @@ export default function EducationPage() {
 
   return (
     <main className="bg-transparent text-fg">
-      <div className="mx-auto max-w-4xl px-6 py-16">
-        <h1 className="text-4xl font-bold mb-8">Education</h1>
+      <div className="portfolio-shell py-14 sm:py-20">
+        <h1 className="portfolio-title mb-10">Education and experience</h1>
 
         <div className="grid gap-6">
-          {schools.map((s) => (
+          {[...schools].reverse().map((s) => (
             <Card
               key={s.id}
               id={s.id}
-              className="group relative gap-0 overflow-hidden p-6 scroll-mt-24 transition duration-300 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-2xl hover:[&_*]:text-zinc-50"
+              className="portfolio-card group relative gap-0 p-6 scroll-mt-24"
             >
               {/* Campus photo background, fades in on hover */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.08]"
                 style={{ backgroundImage: `url(${s.bgImage})` }}
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
-              />
+
 
               <div className="relative z-10">
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold">{s.name}</h3>
+                <h2 className="text-xl font-semibold">{s.name}</h2>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
@@ -153,6 +153,15 @@ export default function EducationPage() {
             </Card>
           ))}
         </div>
+        <section id="experience" className="mt-12 scroll-mt-24" aria-labelledby="experience-title">
+          <h2 id="experience-title" className="portfolio-section-title">Experience</h2>
+          <article className="portfolio-card p-6">
+            <p className="portfolio-accent text-sm font-medium">Data integration internship</p>
+            <h3 className="mt-2 text-xl font-semibold">Justransform</h3>
+            <p className="mt-3 text-sm leading-7 text-muted">Learned SQL and web development during a short data-integration internship.</p>
+          </article>
+          <p className="mt-5 text-sm text-muted">Additional coursework · Harvard’s CS50</p>
+        </section>
       </div>
     </main>
   );

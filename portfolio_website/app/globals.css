@@ -123,47 +123,54 @@
   }
 }
 
-/* Night-sky background animations (used by StarsBackground in dark mode) */
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.15;
+@layer components {
+  .portfolio-shell {
+    @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
   }
-  50% {
-    opacity: 1;
+
+  .portfolio-title {
+    @apply text-4xl font-bold tracking-[-0.05em] text-balance sm:text-6xl;
+  }
+
+  .portfolio-section-title {
+    @apply mb-5 text-2xl font-semibold tracking-tight;
+  }
+
+  .portfolio-accent {
+    @apply text-orange-800 dark:text-orange-300;
+  }
+
+  .portfolio-card {
+    @apply overflow-hidden rounded-2xl border border-line bg-surface;
+  }
+
+  .portfolio-tag {
+    @apply rounded-md bg-chip/60 px-2 py-1 font-mono text-xs text-fg-soft;
+  }
+
+  .portfolio-link {
+    @apply inline-flex items-center gap-2 font-medium text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current;
+  }
+
+  .portfolio-primary {
+    @apply inline-flex items-center gap-2 rounded-lg bg-orange-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-800 dark:bg-orange-300 dark:text-neutral-950 dark:hover:bg-orange-200;
+  }
+
+  .project-card {
+    @apply relative flex scroll-mt-24 flex-col transition motion-safe:hover:-translate-y-0.5 hover:border-line-strong focus-within:border-line-strong target:ring-2 target:ring-orange-500;
+  }
+
+  .project-repository::after {
+    content: "";
+    @apply absolute inset-0 z-10 rounded-2xl;
+  }
+
+  .project-demo {
+    @apply relative z-20;
   }
 }
 
-@keyframes shootOnce {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(35deg);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(520px, 364px, 0) rotate(35deg);
-    opacity: 0;
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: translateX(-30vw);
-  }
-  to {
-    transform: translateX(130vw);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .twinkle-star {
-    animation: none !important;
-    opacity: 0.7 !important;
-  }
-  .shooting-star {
-    animation: none !important;
-    opacity: 0 !important;
-  }
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #e58036;
+  outline-offset: 3px;
 }

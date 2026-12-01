@@ -1,5 +1,7 @@
-import ContactForm from "../components/ContactForm";
+import type { Metadata } from "next";
 import { Card, CardContent } from "@/components/ui/card";
+
+export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
 
 export default function ContactPage() {
   const contacts = [
@@ -66,19 +68,18 @@ export default function ContactPage() {
 
   return (
     <main className="bg-transparent text-fg">
-      <div className="mx-auto max-w-4xl px-6 py-16">
-        <h1 className="text-4xl font-bold mb-2">Get in touch</h1>
+      <div className="portfolio-shell py-14 sm:py-20">
+        <h1 className="portfolio-title mb-4">Get in touch</h1>
         <p className="text-muted mb-8 max-w-xl">
-          Collaboration, or just a chat about code, data, or football — reach me
-          on any of these.
+          For internships, graduate opportunities, or questions about my projects, email me or connect on LinkedIn.
         </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {contacts.map((c) => (
             <Card
               key={c.id}
               asChild
-              className="transition duration-300 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-2xl"
+              className="min-w-0 transition motion-safe:hover:-translate-y-0.5 hover:border-line-strong"
             >
               <a
                 href={c.href}
@@ -91,7 +92,7 @@ export default function ContactPage() {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-semibold">{c.label}</span>
-                    <span className="text-muted-foreground block truncate text-sm">
+                    <span className="text-muted-foreground block break-all text-sm">
                       {c.value}
                     </span>
                   </span>
@@ -101,8 +102,6 @@ export default function ContactPage() {
           ))}
         </div>
 
-        <h2 className="mt-12 mb-4 text-2xl font-bold">Send me a message</h2>
-        <ContactForm />
       </div>
     </main>
   );

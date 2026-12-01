@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /blog-editor
+Disallow: /login
+Disallow: /profile
+Sitemap: https://portfolio-website.siddharth-singh341710.workers.dev/sitemap.xml

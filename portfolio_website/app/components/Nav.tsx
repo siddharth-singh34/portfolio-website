@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
@@ -29,20 +30,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { projects } from "../projects/data";
+
 type LinkItem = { label: string; href: string };
 
 const educationLinks: LinkItem[] = [
-  { label: "Sahyadri School - India", href: "/education#sahyadri" },
   { label: "The University of Hong Kong", href: "/education#hku" },
+  { label: "Internship", href: "/education#experience" },
+  { label: "Sahyadri School - India", href: "/education#sahyadri" },
 ];
 
-const projectLinks: LinkItem[] = [
-  { label: "Conway's Game of Life", href: "/projects#game-of-life" },
-  { label: "Boolean Expression Evaluator", href: "/projects#boolean-evaluator" },
-  { label: "Smart Public Transport Advisor", href: "/projects#smart-transport-advisor" },
-  { label: "Terminus", href: "/projects#terminus-game" },
-  { label: "Game Library", href: "/projects#game-library" },
-];
+const projectLinks: LinkItem[] = projects.map(({ id, title }) => ({ label: title, href: `/projects#${id}` }));
 
 const volunteeringLinks: LinkItem[] = [
   { label: "Research Volunteer · Sahyadri School", href: "/volunteering#research-volunteer-sahyadri" },
@@ -117,7 +115,7 @@ function AuthButton({
     );
   }
   return (
-    <Button asChild className={`${base} ${className}`}>
+    <Button asChild variant="outline" className={`rounded-full ${className}`}>
       <a href="/login">Log in</a>
     </Button>
   );
@@ -146,11 +144,11 @@ function Dropdown({
 }) {
   return (
     <div className="relative group">
-      <a href={href} className={navCls(active)}>
+      <Link href={href} aria-current={active ? "page" : undefined} className={navCls(active)}>
         {label}
-      </a>
+      </Link>
       {/* pt-3 is a hover "bridge" so the menu stays open as the mouse moves down */}
-      <div className="absolute left-1/2 top-full hidden -translate-x-1/2 pt-3 group-hover:block">
+      <div className="absolute left-1/2 top-full hidden -translate-x-1/2 pt-3 group-hover:block group-focus-within:block">
         <div className={`${width} rounded-2xl border border-line bg-surface p-1 shadow-xl`}>
           {links.map((l) => (
             <a key={l.href} href={l.href} className={dropdownLink}>
@@ -200,28 +198,28 @@ export default function Nav() {
   return (
     <>
       {/* DESKTOP: floating pill with hover dropdowns (shown when there's room) */}
-      <div className="sticky top-0 z-30 hidden items-center justify-center gap-2 px-4 pt-4 md:flex">
+      <div className="sticky top-0 z-30 hidden items-center justify-center gap-2 px-4 pt-4 lg:flex">
         <nav className="font-nav flex items-center gap-1 rounded-full border border-line bg-surface/70 px-2 py-1.5 text-sm font-medium shadow-lg backdrop-blur">
-          <a
+          <Link
             href="/"
             className="rounded-full px-3 py-1.5 font-semibold text-fg transition hover:bg-chip"
           >
             Siddharth Singh
-          </a>
+          </Link>
           <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-          <Dropdown
-            label="Education"
-            href="/education"
-            links={educationLinks}
-            width="w-64"
-            active={isActive("/education")}
-          />
           <Dropdown
             label="Projects"
             href="/projects"
             links={projectLinks}
             width="w-64"
             active={isActive("/projects")}
+          />
+          <Dropdown
+            label="Education"
+            href="/education"
+            links={educationLinks}
+            width="w-64"
+            active={isActive("/education")}
           />
           <a href="/skills" className={navCls(isActive("/skills"))}>
             Skills
@@ -255,9 +253,9 @@ export default function Nav() {
 
       {/* MOBILE: compact bar with a Sheet drawer (shown when the full nav won't fit) */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <div className="sticky top-0 z-30 flex items-center justify-center gap-2 px-4 pt-4 md:hidden">
+        <div className="sticky top-0 z-30 flex items-center justify-center gap-2 px-4 pt-4 lg:hidden">
           <nav className="font-nav flex flex-1 items-center justify-between rounded-full border border-line bg-surface/70 px-3 py-2 font-medium shadow-lg backdrop-blur">
-            <a
+            <Link
               href="/"
               className="flex items-center px-1"
               aria-label="Home — Siddharth Singh"
@@ -268,7 +266,7 @@ export default function Nav() {
                   SS
                 </AvatarFallback>
               </Avatar>
-            </a>
+            </Link>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
@@ -368,7 +366,7 @@ export default function Nav() {
           </nav>
 
           {/* Profile picture + full name pinned to the bottom of the drawer */}
-          <a
+          <Link
             href="/"
             onClick={close}
             className="mt-auto flex items-center gap-3 border-t border-line px-4 py-4 transition hover:bg-chip"
@@ -379,9 +377,9 @@ export default function Nav() {
             </Avatar>
             <div className="leading-tight">
               <p className="font-semibold text-fg">Siddharth Singh</p>
-              <p className="text-muted text-xs">CS &amp; Data Science · HKU</p>
+              <p className="text-muted text-xs">Computer Science · HKU</p>
             </div>
-          </a>
+          </Link>
         </SheetContent>
       </Sheet>
     </>

@@ -1,30 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  const [mounted, setMounted] = useState(false);
-
-  // Read the theme the no-flash script already applied to <html>.
-  useEffect(() => {
-    setMounted(true);
-    setTheme(
-      document.documentElement.classList.contains("dark") ? "dark" : "light"
-    );
-  }, []);
-
   function toggle() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.classList.toggle("dark", next === "dark");
+    const dark = document.documentElement.classList.toggle("dark");
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem("theme", dark ? "dark" : "light");
     } catch {
-      // ignore (e.g. private mode)
+      // The current page can still switch themes when storage is unavailable.
     }
   }
 
@@ -34,12 +19,11 @@ export default function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label="Toggle light / dark mode"
-      title="Toggle light / dark mode"
+      aria-label="Toggle light and dark theme"
       className="rounded-full"
     >
-      {/* Render the icon only after mount so SSR and client markup match. */}
-      {mounted && (theme === "dark" ? <Moon /> : <Sun />)}
+      <Moon aria-hidden="true" className="hidden dark:block" />
+      <Sun aria-hidden="true" className="dark:hidden" />
     </Button>
   );
 }
