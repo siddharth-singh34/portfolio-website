@@ -5,6 +5,7 @@ import { ArrowUpRight, BookOpen, Clapperboard, ImageOff, Trophy } from "lucide-r
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { artworkUrl, type Entry, interestRequest } from "@/lib/interests";
+import SportsShowcase from "./sports-showcase";
 
 const sections = [
   { id: "sports", title: "Sports", description: "What I play and follow", Icon: Trophy, style: "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100 sm:row-span-2" },
@@ -68,33 +69,6 @@ function Ranking({ title, entries }: { title: string; entries: Entry[] }) {
   );
 }
 
-function Sports({ entries }: { entries: Entry[] }) {
-  const sports = entries.filter((entry) => entry.category === "sport");
-  if (!sports.length) return <p className="portfolio-card p-5 text-sm text-muted">No sports published yet.</p>;
-  return (
-    <Tabs defaultValue={sports[0].id}>
-      <TabsList className="h-auto flex-wrap justify-start" aria-label="Individual sports">
-        {sports.map((sport) => <TabsTrigger key={sport.id} value={sport.id}>{sport.title}</TabsTrigger>)}
-      </TabsList>
-      {sports.map((sport) => (
-        <TabsContent key={sport.id} value={sport.id} className="mt-5">
-          <div className="portfolio-card mb-5 p-5">
-            <h2 className="text-xl font-semibold">{sport.title}</h2>
-            {sport.facts && <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{sport.facts}</p>}
-            {sport.thoughts && <p className="mt-2 whitespace-pre-wrap text-sm">{sport.thoughts}</p>}
-            {(sport.image || sport.source) && <div className="mt-4 max-w-40"><EntryCard entry={sport} /></div>}
-          </div>
-          {(["team", "athlete"] as const).map((kind) => {
-            const picks = entries.filter((entry) => entry.category === kind && entry.sport.toLowerCase() === sport.title.toLowerCase());
-            if (!picks.length) return null;
-            return <section key={kind} className="mb-6"><h3 className="mb-3 font-semibold">{kind === "team" ? "Teams and clubs" : "Athletes"}</h3><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{picks.map((entry) => <EntryCard key={entry.id} entry={entry} />)}</div></section>;
-          })}
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-}
-
 export function InterestContent({ entries, status }: { entries: Entry[]; status?: ReactNode }) {
   const [active, setActive] = useState("sports");
   function jumpToCategory(id: string) {
@@ -119,7 +93,7 @@ export function InterestContent({ entries, status }: { entries: Entry[]; status?
         <TabsList aria-label="Interest categories" className="h-auto flex-wrap">
           {sections.map(({ id, title }) => <TabsTrigger id={`interest-tab-${id}`} key={id} value={id} className="scroll-mt-28">{title}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="sports" className="mt-6">{status ?? <Sports entries={entries} />}</TabsContent>
+        <TabsContent value="sports" className="mt-6"><SportsShowcase /></TabsContent>
         <TabsContent value="anime">
           {status ?? <>
             <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
