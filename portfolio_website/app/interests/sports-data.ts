@@ -7,7 +7,8 @@ export type Subject = {
   highlights: string[];
   source: string;
   artwork: string;
-  credit: Credit;
+  credit?: Credit;
+  photoAlt?: string;
   emblem?: { artwork: string; alt: string; width: number; height: number; credit: Credit };
   identitySource?: string;
 };
@@ -43,14 +44,14 @@ export const sports: Sport[] = [
       {
         name: "Kevin De Bruyne", label: "Favourite player", subtitle: "KDB · Belgian",
         artwork: "de-bruyne",
-        credit: { file: "Kevin De Bruyne 201807091.jpg", author: "Kirill Venediktov (Soccer.ru)", license: "by-sa/3.0" },
+        photoAlt: "Kevin De Bruyne lifts the Champions League trophy in his Manchester City kit.",
         highlights: ["Won six Premier League titles with Manchester City.", "Helped City win its first Champions League title as part of the 2022–23 treble.", "Named PFA Players’ Player of the Year in 2019–20 and 2020–21."],
         source: "https://www.mancity.com/mancitylegends/kevin-de-bruyne",
       },
       {
         name: "Lionel Messi", label: "Favourite player", subtitle: "La Pulga · Argentine",
         artwork: "messi",
-        credit: { file: "Lionel Messi 26 June 2018 (cropped).jpg", author: "Kirill Venediktov (Soccer.ru)", license: "by-sa/3.0" },
+        photoAlt: "Lionel Messi holds the World Cup trophy above his head in front of Argentina supporters.",
         highlights: ["Captained Argentina to the 2022 FIFA World Cup title.", "Won the World Cup Golden Ball in both 2014 and 2022."],
         source: "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/lionel-messi-argentina-quotes-records",
       },
@@ -77,7 +78,7 @@ export const sports: Sport[] = [
       {
         name: "Giannis Antetokounmpo", label: "Favourite player", subtitle: "Greek Freak · Greek and Nigerian",
         artwork: "giannis",
-        credit: { file: "Giannis Antetokounmpo (24845003687).jpg", author: "Keith Allison", license: "by-sa/2.0" },
+        photoAlt: "Giannis Antetokounmpo smiles while holding the NBA championship and Finals MVP trophies.",
         highlights: ["Won back-to-back NBA MVP awards in 2019 and 2020.", "Won the 2021 NBA championship and Finals MVP, scoring 50 points in the clinching game."],
         source: "https://www.nba.com/news/giannis-wins-2021-finals-mvp",
       },
@@ -92,7 +93,7 @@ export const sports: Sport[] = [
       {
         name: "Israel Adesanya", label: "Favourite fighter", subtitle: "The Last Stylebender · Nigerian–New Zealander",
         artwork: "adesanya",
-        credit: { file: "Israel Adesanya UFC 271.jpg", author: "MMAnytt", license: "by/3.0" },
+        photoAlt: "Israel Adesanya looks over his shoulder with the UFC championship belt across his back.",
         highlights: ["Defeated Robert Whittaker at UFC 243 to unify the middleweight title in 2019.", "Regained the middleweight title with a second-round knockout of Alex Pereira at UFC 287 in 2023."],
         source: "https://www.ufc.com/athlete/israel-adesanya",
       },
@@ -107,7 +108,7 @@ export const sports: Sport[] = [
       {
         name: "Max Verstappen", label: "Favourite driver", subtitle: "Mad Max · Dutch",
         artwork: "verstappen",
-        credit: { file: "2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3757 by Stepro (Max Verstappen).jpg", author: "Steffen Prößdorf", license: "by-sa/4.0" },
+        photoAlt: "Max Verstappen raises his trophy on the 2021 Abu Dhabi Grand Prix podium.",
         highlights: ["Won four consecutive Formula 1 drivers’ championships from 2021 to 2024.", "Won 19 of 23 Grands Prix in the 2023 season.", "Made his Formula 1 race debut at 17."],
         source: "https://www.formula1.com/en/drivers/max-verstappen",
       },

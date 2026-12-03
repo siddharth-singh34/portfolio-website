@@ -17,6 +17,29 @@ export type Entry = {
   source: string;
 };
 
+export const MAX_INTEREST_THOUGHTS_LENGTH = 5000;
+export const MAX_FAVOURITE_CHARACTER_LENGTH = 100;
+
+// Store the optional character in the existing notes field so older entries and the deployed API stay compatible.
+const characterHeader = "portfolio:favourite-character:v1 ";
+
+export function readInterestNotes(value: string) {
+  const lineEnd = value.indexOf("\n");
+  if (value.startsWith(characterHeader) && lineEnd !== -1) {
+    try {
+      const character: unknown = JSON.parse(value.slice(characterHeader.length, lineEnd));
+      if (typeof character === "string") return { character, thoughts: value.slice(lineEnd + 1) };
+    } catch {
+      // Keep unrecognised notes intact.
+    }
+  }
+  return { character: "", thoughts: value };
+}
+
+export function writeInterestNotes(character: string, thoughts: string) {
+  return character.trim() ? `${characterHeader}${JSON.stringify(character.trim())}\n${thoughts}` : thoughts;
+}
+
 export function isRanked(category: Category) {
   return category === "anime" || category === "character" || category === "manga";
 }

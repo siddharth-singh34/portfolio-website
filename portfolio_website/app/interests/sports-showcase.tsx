@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { sports, type Subject } from "./sports-data";
 import styles from "./sports-showcase.module.css";
 
-function Credit({ credit, onStage = false }: { credit: Subject["credit"]; onStage?: boolean }) {
+function Credit({ credit, onStage = false }: { credit: NonNullable<Subject["credit"]>; onStage?: boolean }) {
   const isPublicDomain = credit.license.startsWith("publicdomain");
   const uri = isPublicDomain ? credit.license : `licenses/${credit.license}`;
   const name = isPublicDomain ? "Public domain" : `CC ${credit.license.replace("by-sa/", "BY-SA ").replace("by/", "BY ")}`;
@@ -18,8 +18,8 @@ function Credit({ credit, onStage = false }: { credit: Subject["credit"]; onStag
   );
 }
 
-function Picture({ subject, team = false }: { subject: Subject; team?: boolean }) {
-  return <Image src={`/sports/${subject.artwork}.webp`} alt="" fill unoptimized className={`object-cover ${team ? "object-center" : "object-top"} ${styles.picture}`} />;
+function Picture({ subject, team = false, describe = false }: { subject: Subject; team?: boolean; describe?: boolean }) {
+  return <Image src={`/sports/${subject.artwork}.webp`} alt={describe ? subject.photoAlt ?? "" : ""} fill unoptimized className={`object-cover ${team ? "object-center" : "object-top"} ${styles.picture}`} />;
 }
 
 function SportsCard({ subject, team = false }: { subject: Subject; team?: boolean }) {
@@ -49,7 +49,7 @@ function SportsCard({ subject, team = false }: { subject: Subject; team?: boolea
           <DialogTitle className="pr-6 text-2xl">{subject.name}</DialogTitle>
           <DialogDescription>{subject.subtitle}</DialogDescription>
           <div className={`relative isolate overflow-hidden rounded-xl bg-surface ${team ? "aspect-[16/7]" : "mx-auto aspect-[5/6] w-full max-w-56"}`}>
-            <Picture subject={subject} team={team} />
+            <Picture subject={subject} team={team} describe />
           </div>
           <section aria-label="Career highlights">
             <h3 className="mb-2 font-semibold">{team ? "Club highlights" : "Career highlights"}</h3>
@@ -61,13 +61,15 @@ function SportsCard({ subject, team = false }: { subject: Subject; team?: boolea
             <a className="portfolio-link" href={subject.source}>Official highlights</a>
             {subject.identitySource && <a className="portfolio-link" href={subject.identitySource}>Official team identity</a>}
           </div>
-          <Credit credit={subject.credit} />
+          {subject.credit && <Credit credit={subject.credit} />}
         </DialogContent>
       </Dialog>
-      <figcaption className="mt-2 space-y-1 px-1">
-        <Credit credit={subject.credit} onStage />
-        {subject.emblem && <Credit credit={subject.emblem.credit} onStage />}
-      </figcaption>
+      {(subject.credit || subject.emblem) && (
+        <figcaption className="mt-2 space-y-1 px-1">
+          {subject.credit && <Credit credit={subject.credit} onStage />}
+          {subject.emblem && <Credit credit={subject.emblem.credit} onStage />}
+        </figcaption>
+      )}
     </figure>
   );
 }

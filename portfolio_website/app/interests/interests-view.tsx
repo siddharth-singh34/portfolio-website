@@ -5,22 +5,19 @@ import Image from "next/image";
 import { ArrowUpRight, ImageOff } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { artworkUrl, type Entry, interestRequest } from "@/lib/interests";
+import { artworkUrl, type Entry, interestRequest, readInterestNotes } from "@/lib/interests";
 import SportsShowcase from "./sports-showcase";
 import styles from "./interest-navigation.module.css";
 
 const sections = [
   {
     id: "sports", title: "Sports", description: "My sporting world", image: "/interest-navigation/sports-de-bruyne.webp",
-    credit: "Photo supplied by Siddharth Singh",
   },
   {
     id: "anime", title: "Anime", description: "Stories and characters", image: "/interest-navigation/anime-goku-jiren.webp",
-    credit: "Goku vs. Jiren artwork supplied by Siddharth Singh",
   },
   {
     id: "manga", title: "Manga", description: "My favourite reads", image: "/interest-navigation/manga-guts.webp",
-    credit: "Berserk panel supplied by Siddharth Singh",
   },
 ];
 
@@ -40,13 +37,17 @@ function Artwork({ entry }: { entry: Entry }) {
 }
 
 function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
+  const { character, thoughts } = readInterestNotes(entry.thoughts);
   return (
     <Dialog>
       <DialogTrigger asChild>
         <button type="button" className="portfolio-card relative block w-full text-left motion-safe:transition hover:border-line-strong motion-safe:hover:-translate-y-0.5">
           <Artwork entry={entry} />
           {rank && <span className={`absolute left-2 top-2 rounded-md px-2 py-1 text-xs font-bold ${medals[rank - 1] ?? "bg-surface text-fg"}`}>#{rank}</span>}
-          <span className="block break-words p-3 text-sm font-semibold">{entry.title}</span>
+          <span className="block break-words p-3">
+            <span className="block text-sm font-semibold">{entry.title}</span>
+            {character && <span className="mt-1 block text-xs text-muted">Favourite character · {character}</span>}
+          </span>
         </button>
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto motion-reduce:animate-none">
@@ -54,7 +55,8 @@ function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
         <DialogDescription className="sr-only">Artwork, details and personal notes</DialogDescription>
         {entry.image && <div className="mx-auto w-full max-w-44"><Artwork entry={entry} /></div>}
         {entry.facts && <p className="whitespace-pre-wrap break-words text-sm text-muted">{entry.facts}</p>}
-        {entry.thoughts && <div><h3 className="mb-1 text-sm font-semibold">My thoughts</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{entry.thoughts}</p></div>}
+        {character && <div><h3 className="mb-1 text-sm font-semibold">Favourite character</h3><p className="break-words text-sm">{character}</p></div>}
+        {thoughts && <div><h3 className="mb-1 text-sm font-semibold">My thoughts</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{thoughts}</p></div>}
         {entry.source && <a className="portfolio-link text-sm" href={entry.source} target="_blank" rel="noreferrer">Source <ArrowUpRight aria-hidden="true" className="size-3" /></a>}
       </DialogContent>
     </Dialog>
@@ -100,20 +102,9 @@ export function InterestContent({ entries, status }: { entries: Entry[]; status?
       </TabsList>
       <TabsContent value="sports" className={styles.panel}><SportsShowcase /></TabsContent>
       <TabsContent value="anime" className={styles.panel}>
-        {status ?? <>
-          <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
-          <Ranking title="Top 10 anime characters" entries={entries.filter((entry) => entry.category === "character")} />
-        </>}
+        {status ?? <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />}
       </TabsContent>
       <TabsContent value="manga" className={styles.panel}>{status ?? <Ranking title="Top 10 manga" entries={entries.filter((entry) => entry.category === "manga")} />}</TabsContent>
-      <details className="w-fit text-xs text-muted">
-        <summary className="cursor-pointer">Category artwork credits</summary>
-        <ul className="mt-2 space-y-1 leading-relaxed">
-          {sections.map(({ id, credit }) => (
-            <li key={id}>{credit} · Cropped and resized</li>
-          ))}
-        </ul>
-      </details>
     </Tabs>
   );
 }
