@@ -11,9 +11,8 @@ import styles from "./interest-navigation.module.css";
 
 const sections = [
   {
-    id: "sports", title: "Sports", description: "My sporting world", image: "/interest-navigation/sports.webp",
-    credit: "Brad Tutterow", source: "https://commons.wikimedia.org/wiki/File:Kevin_de_Bruyne_(36243870980).jpg",
-    license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    id: "sports", title: "Sports", description: "My sporting world", image: "/interest-navigation/sports-de-bruyne.webp",
+    credit: "Photo supplied by Siddharth Singh",
   },
   {
     id: "anime", title: "Anime", description: "Stories and characters", image: "/interest-navigation/anime.webp",
@@ -113,7 +112,11 @@ export function InterestContent({ entries, status }: { entries: Entry[]; status?
         <summary className="cursor-pointer">Category artwork credits</summary>
         <ul className="mt-2 space-y-1 leading-relaxed">
           {sections.map(({ id, credit, source, license, licenseUrl }) => (
-            <li key={id}><a href={source} className="underline underline-offset-2">{credit}</a>{" · "}<a href={licenseUrl} className="underline underline-offset-2">{license}</a>{" · Cropped and resized"}{id === "manga" && ", converted to monochrome"}</li>
+            <li key={id}>
+              {source ? <a href={source} className="underline underline-offset-2">{credit}</a> : credit}
+              {licenseUrl && <>{" · "}<a href={licenseUrl} className="underline underline-offset-2">{license}</a></>}
+              {" · Cropped and resized"}{id === "manga" && ", converted to monochrome"}
+            </li>
           ))}
         </ul>
       </details>
