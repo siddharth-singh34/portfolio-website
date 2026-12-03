@@ -1,0 +1,138 @@
+.navigation[data-category="sports"], .card[data-category="sports"] {
+  --category-accent: #6bb9ff;
+  --category-tint: #162e41;
+}
+
+.navigation[data-category="anime"], .card[data-category="anime"] {
+  --category-accent: #bf9cff;
+  --category-tint: #2d2144;
+}
+
+.navigation[data-category="manga"], .card[data-category="manga"] {
+  --category-accent: #e4ddd2;
+  --category-tint: #272624;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #404554;
+  border-radius: .9rem;
+  background: #10141d;
+  color: #fff;
+  text-align: left;
+  white-space: normal;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.card[data-state="active"] {
+  border-color: var(--category-accent);
+  background: #10141d;
+  color: #fff;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--category-accent) 23%, transparent);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--category-accent);
+  outline-offset: 3px;
+}
+
+.artwork {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--category-tint);
+}
+
+.artwork::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(0deg, rgb(5 8 15 / 33%), transparent 36%);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.caption {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: .15rem;
+  padding: .65rem .75rem .95rem;
+  background: linear-gradient(110deg, var(--category-tint), #161921);
+}
+
+.caption::after {
+  position: absolute;
+  right: .75rem;
+  bottom: .4rem;
+  left: .75rem;
+  height: 3px;
+  border-radius: 99px;
+  content: "";
+  background: var(--category-accent);
+  opacity: 0;
+  transform: scaleX(.6);
+  transition: opacity 190ms ease, transform 220ms ease;
+}
+
+.card[data-state="active"] .caption::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.title {
+  font-size: clamp(.9rem, 2.3vw, 1.2rem);
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.description {
+  font-size: clamp(.72rem, 1.6vw, .95rem);
+  line-height: 1.35;
+  color: #d3d8e4;
+}
+
+.panel {
+  min-width: 0;
+  border-top: 1px solid color-mix(in srgb, var(--category-accent) 42%, transparent);
+  padding-top: .875rem;
+  transition: border-color 230ms ease;
+}
+
+.panel > section:first-child { margin-top: 0; }
+
+@media (max-width: 359px) {
+  .caption { padding-inline: .45rem; }
+  .caption::after { inset-inline: .45rem; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    border-color: var(--category-accent);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--category-accent) 26%, transparent);
+  }
+
+  .card:hover .image { transform: scale(1.055); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .image, .caption::after, .panel { transition: none; }
+}

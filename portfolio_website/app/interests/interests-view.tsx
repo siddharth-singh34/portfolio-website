@@ -1,16 +1,30 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, Clapperboard, ImageOff, Trophy } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, ImageOff } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { artworkUrl, type Entry, interestRequest } from "@/lib/interests";
 import SportsShowcase from "./sports-showcase";
+import styles from "./interest-navigation.module.css";
 
 const sections = [
-  { id: "sports", title: "Sports", description: "What I play and follow", Icon: Trophy, style: "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100 sm:row-span-2" },
-  { id: "anime", title: "Anime", description: "Favourite series and characters", Icon: Clapperboard, style: "bg-indigo-100 text-indigo-950 dark:bg-indigo-950 dark:text-indigo-100" },
-  { id: "manga", title: "Manga", description: "Favourite reads", Icon: BookOpen, style: "bg-neutral-200 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-100" },
+  {
+    id: "sports", title: "Sports", description: "My sporting world", image: "/interest-navigation/sports.webp",
+    credit: "Brad Tutterow", source: "https://commons.wikimedia.org/wiki/File:Kevin_de_Bruyne_(36243870980).jpg",
+    license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+  },
+  {
+    id: "anime", title: "Anime", description: "Stories and characters", image: "/interest-navigation/anime.webp",
+    credit: "Morevna Project, Episode 3", source: "https://morevnaproject.org/anime/episode-3/",
+    license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    id: "manga", title: "Manga", description: "My favourite reads", image: "/interest-navigation/manga.webp",
+    credit: "Katsushika Hokusai, Hokusai Manga", source: "https://commons.wikimedia.org/wiki/File:Lutteurs_de_s%C3%BBmo_Hokusai_Manga.jpg",
+    license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+  },
 ];
 
 const medals = ["bg-amber-200 text-amber-950", "bg-slate-200 text-slate-950", "bg-orange-200 text-orange-950"];
@@ -71,38 +85,39 @@ function Ranking({ title, entries }: { title: string; entries: Entry[] }) {
 
 export function InterestContent({ entries, status }: { entries: Entry[]; status?: ReactNode }) {
   const [active, setActive] = useState("sports");
-  function jumpToCategory(id: string) {
-    setActive(id);
-    const tab = document.getElementById(`interest-tab-${id}`);
-    tab?.focus({ preventScroll: true });
-    tab?.scrollIntoView({ block: "start" });
-  }
 
   return (
-    <>
-      <div className="my-9 grid gap-3 sm:grid-cols-[1.35fr_1fr]">
-        {sections.map(({ id, title, description, Icon, style }) => (
-          <button type="button" key={id} onClick={() => jumpToCategory(id)} className={`relative flex min-h-32 items-end overflow-hidden rounded-2xl p-5 text-left motion-safe:transition hover:brightness-95 dark:hover:brightness-110 sm:p-7 ${style}`}>
-            <Icon aria-hidden="true" className="pointer-events-none absolute -right-4 -top-5 size-36 rotate-12 opacity-15 sm:size-44" />
-            <ArrowUpRight aria-hidden="true" className="absolute right-4 top-4 size-5" />
-            <span><span className={`block font-bold tracking-tight ${id === "sports" ? "text-4xl" : "text-2xl"}`}>{title}</span><span className="mt-1 block text-sm">{description}</span></span>
-          </button>
+    <Tabs value={active} onValueChange={setActive} data-category={active} className={`${styles.navigation} mt-5 gap-4`}>
+      <TabsList aria-label="Interest categories" className="grid h-auto w-full grid-cols-3 items-stretch gap-2.5 bg-transparent p-0 sm:gap-3">
+        {sections.map(({ id, title, description, image }) => (
+          <TabsTrigger key={id} value={id} data-category={id} aria-label={title} className={styles.card}>
+            <span className={styles.artwork}>
+              <Image src={image} alt="" fill unoptimized className={styles.image} />
+            </span>
+            <span className={styles.caption}>
+              <span className={styles.title}>{title}</span>
+              <span className={styles.description}>{description}</span>
+            </span>
+          </TabsTrigger>
         ))}
-      </div>
-      <Tabs value={active} onValueChange={setActive}>
-        <TabsList aria-label="Interest categories" className="h-auto flex-wrap">
-          {sections.map(({ id, title }) => <TabsTrigger id={`interest-tab-${id}`} key={id} value={id} className="scroll-mt-28">{title}</TabsTrigger>)}
-        </TabsList>
-        <TabsContent value="sports" className="mt-6"><SportsShowcase /></TabsContent>
-        <TabsContent value="anime">
-          {status ?? <>
-            <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
-            <Ranking title="Top 10 anime characters" entries={entries.filter((entry) => entry.category === "character")} />
-          </>}
-        </TabsContent>
-        <TabsContent value="manga">{status ?? <Ranking title="Top 10 manga" entries={entries.filter((entry) => entry.category === "manga")} />}</TabsContent>
-      </Tabs>
-    </>
+      </TabsList>
+      <TabsContent value="sports" className={styles.panel}><SportsShowcase /></TabsContent>
+      <TabsContent value="anime" className={styles.panel}>
+        {status ?? <>
+          <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
+          <Ranking title="Top 10 anime characters" entries={entries.filter((entry) => entry.category === "character")} />
+        </>}
+      </TabsContent>
+      <TabsContent value="manga" className={styles.panel}>{status ?? <Ranking title="Top 10 manga" entries={entries.filter((entry) => entry.category === "manga")} />}</TabsContent>
+      <details className="w-fit text-xs text-muted">
+        <summary className="cursor-pointer">Category artwork credits</summary>
+        <ul className="mt-2 space-y-1 leading-relaxed">
+          {sections.map(({ id, credit, source, license, licenseUrl }) => (
+            <li key={id}><a href={source} className="underline underline-offset-2">{credit}</a>{" · "}<a href={licenseUrl} className="underline underline-offset-2">{license}</a>{" · Cropped and resized"}{id === "manga" && ", converted to monochrome"}</li>
+          ))}
+        </ul>
+      </details>
+    </Tabs>
   );
 }
 
@@ -119,8 +134,8 @@ export default function Interests() {
   }, [attempt]);
 
   return (
-    <main className="portfolio-shell py-14 sm:py-20">
-      <h1 className="portfolio-title">Beyond the Code</h1>
+    <main className="portfolio-shell scroll-mt-28 pb-14 pt-9 sm:pb-20 sm:pt-12">
+      <h1 className="portfolio-title scroll-mt-28">Beyond the Code</h1>
       <p className="mt-4 text-muted">A glimpse into what I enjoy outside academics and technology.</p>
       <InterestContent entries={entries ?? []} status={entries === null ? (
         <div className="portfolio-card p-5 text-sm text-muted" role="status">
