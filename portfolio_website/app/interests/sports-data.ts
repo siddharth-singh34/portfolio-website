@@ -8,7 +8,7 @@ export type Subject = {
   source: string;
   artwork: string;
   credit?: Credit;
-  photoAlt?: string;
+  photo?: { alt: string; width: number; height: number; position?: string };
   emblem?: { artwork: string; alt: string; width: number; height: number; credit: Credit };
   identitySource?: string;
 };
@@ -30,7 +30,7 @@ export const sports: Sport[] = [
     description: "Manchester City, Kevin De Bruyne and Lionel Messi.",
     team: {
       name: "Manchester City", label: "Favourite club", subtitle: "Manchester, England",
-      artwork: "etihad",
+      artwork: "etihad.webp",
       credit: { file: "Etihad Stadium in Manchester.jpg", author: "Sarmad Yaseen", license: "by-sa/4.0" },
       emblem: {
         artwork: "city-mark", alt: "Manchester City’s historic crest on an Etihad aircraft", width: 300, height: 300,
@@ -43,15 +43,21 @@ export const sports: Sport[] = [
     athletes: [
       {
         name: "Kevin De Bruyne", label: "Favourite player", subtitle: "KDB · Belgian",
-        artwork: "de-bruyne",
-        photoAlt: "Kevin De Bruyne lifts the Champions League trophy in his Manchester City kit.",
+        artwork: "de-bruyne.jpg",
+        photo: {
+          alt: "Kevin De Bruyne lifts the Champions League trophy in his Manchester City kit.",
+          width: 554, height: 554, position: "center top",
+        },
         highlights: ["Won six Premier League titles with Manchester City.", "Helped City win its first Champions League title as part of the 2022–23 treble.", "Named PFA Players’ Player of the Year in 2019–20 and 2020–21."],
         source: "https://www.mancity.com/mancitylegends/kevin-de-bruyne",
       },
       {
         name: "Lionel Messi", label: "Favourite player", subtitle: "La Pulga · Argentine",
-        artwork: "messi",
-        photoAlt: "Lionel Messi holds the World Cup trophy above his head in front of Argentina supporters.",
+        artwork: "messi.jpg",
+        photo: {
+          alt: "Lionel Messi holds the World Cup trophy above his head in front of Argentina supporters.",
+          width: 739, height: 415,
+        },
         highlights: ["Captained Argentina to the 2022 FIFA World Cup title.", "Won the World Cup Golden Ball in both 2014 and 2022."],
         source: "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/lionel-messi-argentina-quotes-records",
       },
@@ -64,7 +70,7 @@ export const sports: Sport[] = [
     description: "The Milwaukee Bucks and the Greek Freak.",
     team: {
       name: "Milwaukee Bucks", label: "Favourite team", subtitle: "Milwaukee, Wisconsin, USA",
-      artwork: "fiserv",
+      artwork: "fiserv.webp",
       credit: { file: "Milwaukee Fiserv Forum.jpg", author: "Fleyzk", license: "by-sa/4.0" },
       emblem: {
         artwork: "bucks", alt: "Milwaukee Bucks wordmark", width: 300, height: 144,
@@ -77,8 +83,11 @@ export const sports: Sport[] = [
     athletes: [
       {
         name: "Giannis Antetokounmpo", label: "Favourite player", subtitle: "Greek Freak · Greek and Nigerian",
-        artwork: "giannis",
-        photoAlt: "Giannis Antetokounmpo smiles while holding the NBA championship and Finals MVP trophies.",
+        artwork: "giannis.avif",
+        photo: {
+          alt: "Giannis Antetokounmpo smiles while holding the NBA championship and Finals MVP trophies.",
+          width: 640, height: 800, position: "center top",
+        },
         highlights: ["Won back-to-back NBA MVP awards in 2019 and 2020.", "Won the 2021 NBA championship and Finals MVP, scoring 50 points in the clinching game."],
         source: "https://www.nba.com/news/giannis-wins-2021-finals-mvp",
       },
@@ -92,8 +101,11 @@ export const sports: Sport[] = [
     athletes: [
       {
         name: "Israel Adesanya", label: "Favourite fighter", subtitle: "The Last Stylebender · Nigerian–New Zealander",
-        artwork: "adesanya",
-        photoAlt: "Israel Adesanya looks over his shoulder with the UFC championship belt across his back.",
+        artwork: "adesanya.avif",
+        photo: {
+          alt: "Israel Adesanya looks over his shoulder with the UFC championship belt across his back.",
+          width: 396, height: 594, position: "center top",
+        },
         highlights: ["Defeated Robert Whittaker at UFC 243 to unify the middleweight title in 2019.", "Regained the middleweight title with a second-round knockout of Alex Pereira at UFC 287 in 2023."],
         source: "https://www.ufc.com/athlete/israel-adesanya",
       },
@@ -107,8 +119,11 @@ export const sports: Sport[] = [
     athletes: [
       {
         name: "Max Verstappen", label: "Favourite driver", subtitle: "Mad Max · Dutch",
-        artwork: "verstappen",
-        photoAlt: "Max Verstappen raises his trophy on the 2021 Abu Dhabi Grand Prix podium.",
+        artwork: "verstappen.jpg",
+        photo: {
+          alt: "Max Verstappen raises his trophy on the 2021 Abu Dhabi Grand Prix podium.",
+          width: 980, height: 600, position: "35% center",
+        },
         highlights: ["Won four consecutive Formula 1 drivers’ championships from 2021 to 2024.", "Won 19 of 23 Grands Prix in the 2023 season.", "Made his Formula 1 race debut at 17."],
         source: "https://www.formula1.com/en/drivers/max-verstappen",
       },

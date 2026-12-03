@@ -147,6 +147,11 @@
 .secondary { color: #dbe5f2; }
 
 .athlete { min-height: 17rem; aspect-ratio: 5 / 6; }
+.stage[data-sport="football"] .athlete,
+.stage[data-sport="formula-1"] .athlete {
+  aspect-ratio: 5 / 4;
+  min-height: 0;
+}
 .team { min-height: 13rem; aspect-ratio: 3 / 1; }
 .picture { transition: transform 350ms ease; }
 

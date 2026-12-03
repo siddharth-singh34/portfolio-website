@@ -18,8 +18,17 @@ function Credit({ credit, onStage = false }: { credit: NonNullable<Subject["cred
   );
 }
 
-function Picture({ subject, team = false, describe = false }: { subject: Subject; team?: boolean; describe?: boolean }) {
-  return <Image src={`/sports/${subject.artwork}.webp`} alt={describe ? subject.photoAlt ?? "" : ""} fill unoptimized className={`object-cover ${team ? "object-center" : "object-top"} ${styles.picture}`} />;
+function Picture({ subject }: { subject: Subject }) {
+  return (
+    <Image
+      src={`/sports/${subject.artwork}`}
+      alt=""
+      fill
+      unoptimized
+      style={{ objectPosition: subject.photo?.position }}
+      className={`object-cover ${styles.picture}`}
+    />
+  );
 }
 
 function SportsCard({ subject, team = false }: { subject: Subject; team?: boolean }) {
@@ -28,7 +37,7 @@ function SportsCard({ subject, team = false }: { subject: Subject; team?: boolea
       <Dialog>
         <DialogTrigger asChild>
           <button type="button" className={`${styles.card} ${team ? styles.team : styles.athlete} relative isolate flex w-full items-end overflow-hidden rounded-2xl border text-left text-white`}>
-            <Picture subject={subject} team={team} />
+            <Picture subject={subject} />
             <span className={styles.shade} aria-hidden="true" />
             {subject.emblem && (
               <span className="absolute right-3 top-3 w-20 rounded-lg bg-[var(--sports-accent)] p-1.5 shadow-lg sm:right-5 sm:top-5 sm:w-28">
@@ -48,9 +57,20 @@ function SportsCard({ subject, team = false }: { subject: Subject; team?: boolea
         <DialogContent className="max-h-[85dvh] overflow-y-auto motion-reduce:animate-none sm:max-w-lg">
           <DialogTitle className="pr-6 text-2xl">{subject.name}</DialogTitle>
           <DialogDescription>{subject.subtitle}</DialogDescription>
-          <div className={`relative isolate overflow-hidden rounded-xl bg-surface ${team ? "aspect-[16/7]" : "mx-auto aspect-[5/6] w-full max-w-56"}`}>
-            <Picture subject={subject} team={team} describe />
-          </div>
+          {subject.photo ? (
+            <Image
+              src={`/sports/${subject.artwork}`}
+              alt={subject.photo.alt}
+              width={subject.photo.width}
+              height={subject.photo.height}
+              unoptimized
+              className="mx-auto h-auto max-h-[52dvh] w-auto max-w-full rounded-xl object-contain"
+            />
+          ) : (
+            <div className="relative isolate aspect-[16/7] overflow-hidden rounded-xl bg-surface">
+              <Picture subject={subject} />
+            </div>
+          )}
           <section aria-label="Career highlights">
             <h3 className="mb-2 font-semibold">{team ? "Club highlights" : "Career highlights"}</h3>
             <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
