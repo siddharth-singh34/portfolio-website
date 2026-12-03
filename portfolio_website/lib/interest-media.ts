@@ -3,7 +3,12 @@ import type { Category, Entry } from "./interests";
 type SearchCategory = Extract<Category, "anime" | "manga" | "character">;
 type Image = { large?: string };
 type Media = { id: number; siteUrl: string; title: { english?: string; romaji?: string }; coverImage: Image; format?: string; seasonYear?: number; episodes?: number; volumes?: number };
-type Character = { siteUrl: string; name: { full: string }; image: Image };
+type Character = {
+  siteUrl: string;
+  name?: { full?: string };
+  image?: Image;
+  media?: { nodes?: ({ title?: Media["title"] } | null)[] };
+};
 type Result = Pick<Entry, "title" | "image" | "facts" | "source">;
 const cache = new Map<string, { expires: number; results: Result[] }>();
 let retryAt = 0;
@@ -53,12 +58,17 @@ export async function searchAniList(category: SearchCategory, term: string) {
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) return cached.results;
   const query = category === "character"
-    ? "query ($search: String!) { Page(perPage: 6) { characters(search: $search) { siteUrl name { full } image { large } } } }"
+    ? "query ($search: String!) { Page(perPage: 6) { characters(search: $search) { siteUrl name { full } image { large } media(perPage: 2, sort: POPULARITY_DESC) { nodes { title { english romaji } } } } } }"
     : "query ($search: String!, $type: MediaType!) { Page(perPage: 6) { media(search: $search, type: $type, isAdult: false) { siteUrl title { english romaji } coverImage { large } format seasonYear episodes volumes } } }";
 
   const page = await requestAniList(query, { search, ...(category === "character" ? {} : { type: category.toUpperCase() }) });
   const results = category === "character"
-    ? (page.characters ?? []).map((row) => ({ title: row.name.full, source: row.siteUrl, image: row.image?.large ?? "", facts: "" }))
+    ? (page.characters ?? []).map((row) => ({
+      title: row.name?.full ?? "",
+      source: row.siteUrl,
+      image: row.image?.large ?? "",
+      facts: [...new Set(row.media?.nodes?.map((item) => item?.title?.english || item?.title?.romaji).filter(Boolean))].join(" · "),
+    }))
     : (page.media ?? []).map(mediaResult);
   remember(key, results);
   return results;

@@ -20,24 +20,56 @@ export type Entry = {
 export const MAX_INTEREST_THOUGHTS_LENGTH = 5000;
 export const MAX_FAVOURITE_CHARACTER_LENGTH = 100;
 
-// Store the optional character in the existing notes field so older entries and the deployed API stay compatible.
-const characterHeader = "portfolio:favourite-character:v1 ";
+type InterestNotes = { character: string; characterImage: string; thoughts: string };
 
-export function readInterestNotes(value: string) {
+// Store favourite picks alongside notes while preserving compatibility with the deployed entries API.
+const characterHeader = "portfolio:favourite-character:v1 ";
+const portraitHeader = "portfolio:favourite-character:v2 ";
+
+export function anilistCharacterImage(value: unknown) {
+  if (typeof value !== "string" || value.length > 500) return "";
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && !url.username && !url.password && !url.port &&
+        (url.hostname === "s4.anilist.co" || url.hostname === "img.anili.st")) return url.href;
+  } catch {
+    // Missing and malformed portrait URLs use the text-only presentation.
+  }
+  return "";
+}
+
+export function readInterestNotes(value: string): InterestNotes {
+  const header = value.startsWith(portraitHeader) ? portraitHeader : characterHeader;
   const lineEnd = value.indexOf("\n");
-  if (value.startsWith(characterHeader) && lineEnd !== -1) {
+  if (value.startsWith(header) && lineEnd !== -1) {
     try {
-      const character: unknown = JSON.parse(value.slice(characterHeader.length, lineEnd));
-      if (typeof character === "string") return { character, thoughts: value.slice(lineEnd + 1) };
+      const record: unknown = JSON.parse(value.slice(header.length, lineEnd));
+      const thoughts = value.slice(lineEnd + 1);
+      if (header === characterHeader && typeof record === "string") {
+        return { character: record, characterImage: "", thoughts };
+      }
+      if (header === portraitHeader && record && typeof record === "object" &&
+          "character" in record && typeof record.character === "string") {
+        return {
+          character: record.character,
+          characterImage: anilistCharacterImage("image" in record ? record.image : null),
+          thoughts,
+        };
+      }
     } catch {
       // Keep unrecognised notes intact.
     }
   }
-  return { character: "", thoughts: value };
+  return { character: "", characterImage: "", thoughts: value };
 }
 
-export function writeInterestNotes(character: string, thoughts: string) {
-  return character.trim() ? `${characterHeader}${JSON.stringify(character.trim())}\n${thoughts}` : thoughts;
+export function writeInterestNotes({ character, characterImage, thoughts }: InterestNotes) {
+  const name = character.trim();
+  if (!name) return thoughts;
+  const image = anilistCharacterImage(characterImage);
+  return image
+    ? `${portraitHeader}${JSON.stringify({ character: name, image })}\n${thoughts}`
+    : `${characterHeader}${JSON.stringify(name)}\n${thoughts}`;
 }
 
 export function isRanked(category: Category) {

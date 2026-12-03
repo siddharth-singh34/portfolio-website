@@ -36,8 +36,21 @@ function Artwork({ entry }: { entry: Entry }) {
   );
 }
 
+export function CharacterPortrait({ image, alt = "", className }: { image: string; alt?: string; className: string }) {
+  const [failedUrl, setFailedUrl] = useState("");
+  return (
+    <span className={`relative block shrink-0 overflow-hidden rounded-lg bg-chip ${className}`}>
+      {image && image !== failedUrl ? (
+        // AniList supplies the portrait at display resolution.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt={alt} loading="lazy" decoding="async" onError={() => setFailedUrl(image)} className="size-full object-cover object-top" />
+      ) : <ImageOff aria-hidden="true" className="absolute inset-0 m-auto size-4 text-muted" />}
+    </span>
+  );
+}
+
 function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
-  const { character, thoughts } = readInterestNotes(entry.thoughts);
+  const { character, characterImage, thoughts } = readInterestNotes(entry.thoughts);
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -55,7 +68,15 @@ function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
         <DialogDescription className="sr-only">Artwork, details and personal notes</DialogDescription>
         {entry.image && <div className="mx-auto w-full max-w-44"><Artwork entry={entry} /></div>}
         {entry.facts && <p className="whitespace-pre-wrap break-words text-sm text-muted">{entry.facts}</p>}
-        {character && <div><h3 className="mb-1 text-sm font-semibold">Favourite character</h3><p className="break-words text-sm">{character}</p></div>}
+        {character && (
+          <div className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3">
+            {characterImage && <CharacterPortrait image={characterImage} alt={`Portrait of ${character}`} className="h-28 w-20" />}
+            <div className="min-w-0">
+              <h3 className="mb-1 text-xs font-medium text-muted">Favourite character</h3>
+              <p className="break-words font-semibold">{character}</p>
+            </div>
+          </div>
+        )}
         {thoughts && <div><h3 className="mb-1 text-sm font-semibold">My thoughts</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{thoughts}</p></div>}
         {entry.source && <a className="portfolio-link text-sm" href={entry.source} target="_blank" rel="noreferrer">Source <ArrowUpRight aria-hidden="true" className="size-3" /></a>}
       </DialogContent>

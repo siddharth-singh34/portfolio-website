@@ -43,20 +43,20 @@ export const sports: Sport[] = [
     athletes: [
       {
         name: "Kevin De Bruyne", label: "Favourite player", subtitle: "KDB · Belgian",
-        artwork: "de-bruyne.jpg",
+        artwork: "de-bruyne-trophy.webp",
         photo: {
           alt: "Kevin De Bruyne lifts the Champions League trophy in his Manchester City kit.",
-          width: 554, height: 554, position: "center top",
+          width: 2400, height: 1600, position: "35% center",
         },
         highlights: ["Won six Premier League titles with Manchester City.", "Helped City win its first Champions League title as part of the 2022–23 treble.", "Named PFA Players’ Player of the Year in 2019–20 and 2020–21."],
         source: "https://www.mancity.com/mancitylegends/kevin-de-bruyne",
       },
       {
         name: "Lionel Messi", label: "Favourite player", subtitle: "La Pulga · Argentine",
-        artwork: "messi.jpg",
+        artwork: "messi-world-cup.webp",
         photo: {
           alt: "Lionel Messi holds the World Cup trophy above his head in front of Argentina supporters.",
-          width: 739, height: 415,
+          width: 4096, height: 2731,
         },
         highlights: ["Captained Argentina to the 2022 FIFA World Cup title.", "Won the World Cup Golden Ball in both 2014 and 2022."],
         source: "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/lionel-messi-argentina-quotes-records",

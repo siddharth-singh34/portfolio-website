@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  anilistCharacterImage,
   interestRequest,
   InterestsRequestError,
   labels,
@@ -16,7 +17,7 @@ import {
   type Entry,
 } from "@/lib/interests";
 import { importAniListRanking, optimizeUpload, searchAniList } from "@/lib/interest-media";
-import { InterestContent } from "../interests-view";
+import { CharacterPortrait, InterestContent } from "../interests-view";
 
 type Draft = { entries: Entry[]; revision: number };
 type SearchResult = Awaited<ReturnType<typeof searchAniList>>[number];
@@ -28,14 +29,89 @@ function headers() {
   return { Authorization: "Bearer " + localStorage.getItem("token"), "Content-Type": "application/json" };
 }
 
+function FavouriteCharacterField({ character, image, onChange }: {
+  character: string;
+  image: string;
+  onChange: (character: string, image: string) => void;
+}) {
+  const [name, setName] = useState(character);
+  const [lookup, setLookup] = useState<{ term: string; results: SearchResult[]; message: string } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const term = name.trim();
+  const current = lookup?.term === term ? lookup : null;
+
+  async function search() {
+    if (searching || term.length < 2) return;
+    setSearching(true);
+    setLookup(null);
+    try {
+      const results = (await searchAniList("character", term)).filter((result) => result.title?.trim());
+      setLookup({ term, results, message: results.length ? "" : "No matching characters. You can still save the name." });
+    } catch (error) {
+      setLookup({ term, results: [], message: (error as Error).message });
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-2">
+      <label htmlFor="favourite-character" className="text-sm font-medium">Favourite character</label>
+      <div className="flex gap-2">
+        <Input
+          id="favourite-character"
+          aria-describedby="favourite-character-hint"
+          className="min-w-0"
+          maxLength={MAX_FAVOURITE_CHARACTER_LENGTH}
+          value={name}
+          onChange={(e) => {
+            const next = e.target.value;
+            setName(next);
+            setLookup(null);
+            onChange(next, next.trim() === character ? image : "");
+          }}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void search(); } }}
+        />
+        <Button type="button" variant="outline" disabled={searching || term.length < 2} onClick={search}>Search characters</Button>
+      </div>
+      <p id="favourite-character-hint" className="text-xs text-muted">Choose an AniList match to add its portrait, or save the name on its own.</p>
+      {image && (
+        <div className="flex items-center gap-3 rounded-lg border border-line p-2 text-sm">
+          <CharacterPortrait image={image} className="h-12 w-9" />
+          <span>Portrait selected</span>
+        </div>
+      )}
+      <p role="status" className="text-xs text-muted empty:hidden">
+        {searching ? "Searching AniList…" : current?.message || (current?.results.length ? "Choose a character below." : "")}
+      </p>
+      {current?.results.map((result) => {
+        const portrait = anilistCharacterImage(result.image);
+        return (
+          <Button key={result.source} type="button" variant="outline" className="h-auto justify-start whitespace-normal p-2 text-left" onClick={() => {
+            const selected = result.title.trim().slice(0, MAX_FAVOURITE_CHARACTER_LENGTH);
+            setName(selected);
+            setLookup(null);
+            onChange(selected, portrait);
+          }}>
+            <CharacterPortrait image={portrait} className="h-12 w-9" />
+            <span className="min-w-0 break-words">
+              <span className="block">{result.title}</span>
+              {result.facts && <span className="block text-xs font-normal text-muted">{result.facts}</span>}
+            </span>
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Editor({ entry, change }: { entry: Entry; change: (patch: Partial<Entry>) => void }) {
   const [term, setTerm] = useState("");
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [character, setCharacter] = useState(() => readInterestNotes(entry.thoughts).character);
   const { category } = entry;
-  const { thoughts } = readInterestNotes(entry.thoughts);
+  const notes = readInterestNotes(entry.thoughts);
   async function search() {
     if (category !== "anime" && category !== "manga") return;
     setBusy(true);
@@ -65,15 +141,10 @@ function Editor({ entry, change }: { entry: Entry; change: (patch: Partial<Entry
       <label className="grid gap-1 text-sm">Name<Input maxLength={200} value={entry.title} onChange={(e) => change({ title: e.target.value })} /></label>
 
       <label className="grid gap-1 text-sm">Factual details<Textarea maxLength={2000} value={entry.facts} onChange={(e) => change({ facts: e.target.value })} /></label>
-      <label className="grid gap-1 text-sm">
-        Favourite character <span className="text-xs text-muted">Optional. Shown on this entry when published.</span>
-        <Input maxLength={MAX_FAVOURITE_CHARACTER_LENGTH} value={character} onChange={(e) => {
-          const name = e.target.value;
-          setCharacter(name);
-          change({ thoughts: writeInterestNotes(name, thoughts) });
-        }} />
-      </label>
-      <label className="grid gap-1 text-sm">Personal thoughts<Textarea maxLength={MAX_INTEREST_THOUGHTS_LENGTH} value={thoughts} onChange={(e) => change({ thoughts: writeInterestNotes(character, e.target.value) })} /></label>
+      <FavouriteCharacterField character={notes.character} image={notes.characterImage} onChange={(character, characterImage) => {
+        change({ thoughts: writeInterestNotes({ ...notes, character, characterImage }) });
+      }} />
+      <label className="grid gap-1 text-sm">Personal thoughts<Textarea maxLength={MAX_INTEREST_THOUGHTS_LENGTH} value={notes.thoughts} onChange={(e) => change({ thoughts: writeInterestNotes({ ...notes, thoughts: e.target.value }) })} /></label>
       <label className="grid gap-1 text-sm">Source URL<Input type="url" value={entry.source} onChange={(e) => change({ source: e.target.value })} /></label>
       <label className="grid gap-1 text-sm">Artwork URL<Input type="url" value={entry.image.startsWith("data:") ? "" : entry.image} onChange={(e) => change({ image: e.target.value })} /></label>
       <label className="grid gap-1 text-sm">Upload or replace artwork<Input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></label>
