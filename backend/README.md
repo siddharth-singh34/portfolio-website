@@ -27,3 +27,13 @@ The API runs at http://localhost:8000 (interactive docs at /docs).
 
 The frontend expects the API at `http://localhost:8000`. To change it, set
 `NEXT_PUBLIC_API_URL` in the Next.js app's environment.
+
+## Interests storage
+
+The Interests editor uses the existing owner login. Configure a private
+`ADMIN_PASSWORD` on the backend before saving. Draft and published snapshots,
+including uploaded artwork, share the SQLite database used by Blogs.
+For data to survive backend restarts, place `DATABASE_PATH` on a persistent
+volume. Deploy this backend revision alongside the existing Next.js site.
+AniList searches run on demand in the owner’s browser and are cached there in
+memory for five minutes. Uploads are resized to WebP before storage.

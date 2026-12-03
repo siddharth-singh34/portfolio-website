@@ -216,6 +216,7 @@ export default function ProfilePage() {
   return (
     <main className="bg-transparent text-fg">
       <div className="mx-auto max-w-5xl px-6 py-20">
+        <Link href="/interests/manage" className="portfolio-link mb-6">Manage interests</Link>
         <div className="flex flex-col gap-6 lg:flex-row">
           {/* Blogs — main area (left / centre) */}
           <section className="flex-1">

@@ -231,6 +231,9 @@ export default function Nav() {
             width="w-72"
             active={isActive("/volunteering")}
           />
+          <Link href="/interests" className={navCls(isActive("/interests"))} aria-current={isActive("/interests") ? "page" : undefined}>
+            Interests
+          </Link>
           <a href="/blogs" className={navCls(isActive("/blogs"))}>
             Blogs
           </a>
@@ -299,6 +302,9 @@ export default function Nav() {
           </SheetHeader>
 
           <nav className="flex flex-1 flex-col overflow-y-auto px-2 pb-4">
+            <Button asChild variant="ghost" className="w-full justify-start px-2">
+              <a href="/skills" onClick={close}>Skills</a>
+            </Button>
             <Accordion type="multiple" className="w-full">
               {sections.map((sec) => (
                 <AccordionItem key={sec.label} value={sec.label}>
@@ -334,12 +340,10 @@ export default function Nav() {
               asChild
               variant="ghost"
               className={`mt-2 w-full justify-start px-2 ${
-                isActive("/skills") ? "font-bold" : "font-medium"
+                isActive("/interests") ? "font-bold" : "font-medium"
               }`}
             >
-              <a href="/skills" onClick={close}>
-                Skills
-              </a>
+              <Link href="/interests" onClick={close} aria-current={isActive("/interests") ? "page" : undefined}>Interests</Link>
             </Button>
             <Button
               asChild

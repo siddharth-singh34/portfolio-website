@@ -1,0 +1,173 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { categories, labels, isRanked, interestRequest, type Category, type Entry } from "@/lib/interests";
+import { optimizeUpload, searchAniList } from "@/lib/interest-media";
+import { InterestContent } from "../interests-view";
+
+type Draft = { entries: Entry[]; revision: number };
+type SearchResult = Awaited<ReturnType<typeof searchAniList>>[number];
+const listPath = "/admin/interests";
+
+function headers() {
+  return { Authorization: "Bearer " + localStorage.getItem("token"), "Content-Type": "application/json" };
+}
+
+function Editor({ entry, sports, change }: { entry: Entry; sports: Entry[]; change: (patch: Partial<Entry>) => void }) {
+  const [term, setTerm] = useState("");
+  const [results, setResults] = useState<SearchResult[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const { category } = entry;
+  async function search() {
+    if (category !== "anime" && category !== "manga" && category !== "character") return;
+    setBusy(true);
+    setMessage("");
+    try { setResults(await searchAniList(category, term)); }
+    catch (error) { setResults(null); setMessage((error as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function upload(file?: File) {
+    if (!file) return;
+    setBusy(true);
+    setMessage("");
+    try { change({ image: await optimizeUpload(file) }); }
+    catch (error) { setMessage((error as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="portfolio-card grid gap-4 p-5">
+      {isRanked(category) && <div className="grid gap-2">
+        <label htmlFor="interest-search" className="text-sm font-medium">Search AniList</label>
+        <div className="flex gap-2"><Input id="interest-search" value={term} onChange={(e) => setTerm(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !busy) void search(); }} /><Button type="button" disabled={busy} onClick={search}>Search</Button></div>
+        {results?.length === 0 && <p className="text-sm text-muted">No matching results.</p>}
+        {results?.map((result) => <Button key={result.source} type="button" variant="outline" className="h-auto justify-start whitespace-normal text-left" onClick={() => { change(result); setResults(null); }}>{result.title}</Button>)}
+      </div>}
+      <label className="grid gap-1 text-sm">Name<Input maxLength={200} value={entry.title} onChange={(e) => change({ title: e.target.value })} /></label>
+      {(category === "team" || category === "athlete") && <label className="grid gap-1 text-sm">Sport<select className="rounded-md border border-line bg-surface p-2" value={entry.sport} onChange={(e) => change({ sport: e.target.value })}><option value="">Choose a sport</option>{sports.map((sport) => <option key={sport.id}>{sport.title}</option>)}</select></label>}
+      <label className="grid gap-1 text-sm">Factual details<Textarea maxLength={2000} value={entry.facts} onChange={(e) => change({ facts: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Personal thoughts<Textarea maxLength={5000} value={entry.thoughts} onChange={(e) => change({ thoughts: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Source URL<Input type="url" value={entry.source} onChange={(e) => change({ source: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Artwork URL<Input type="url" value={entry.image.startsWith("data:") ? "" : entry.image} onChange={(e) => change({ image: e.target.value })} /></label>
+      <label className="grid gap-1 text-sm">Upload or replace artwork<Input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></label>
+      {entry.image && <Button type="button" variant="outline" onClick={() => change({ image: "" })}>Remove artwork</Button>}
+      <p role="status" className="text-sm text-muted">{busy ? "Working…" : message || (entry.image.startsWith("data:") ? "Image ready to save." : "")}</p>
+    </div>
+  );
+}
+
+export default function ManageInterests() {
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [category, setCategory] = useState<Category>("sport");
+  const [selected, setSelected] = useState("");
+  const [dragging, setDragging] = useState("");
+  const [state, setState] = useState("Loading draft…");
+  const [saving, setSaving] = useState(false);
+  const [preview, setPreview] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    interestRequest<Draft>(listPath, { headers: headers(), signal: controller.signal })
+      .then((value) => { setDraft(value); setState(""); })
+      .catch((error) => { if (!controller.signal.aborted) setState(error.message); });
+    return () => controller.abort();
+  }, []);
+
+  if (!draft) return <main className="portfolio-shell py-14"><h1 className="portfolio-title">Manage interests</h1><p role="status" className="mt-5">{state}</p><Link href="/login" className="portfolio-link mt-4">Log in</Link></main>;
+
+  const { entries, revision } = draft;
+  const visible = entries.filter((entry) => entry.category === category);
+  const sports = entries.filter((entry) => entry.category === "sport");
+  const entry = visible.find((item) => item.id === selected);
+  const full = entries.length >= 80 || (isRanked(category) && visible.length >= 10);
+
+  function updateEntries(next: Entry[]) {
+    setDraft({ entries: next, revision });
+    setState("Unsaved changes");
+  }
+
+  function add() {
+    const next = { id: crypto.randomUUID(), category, title: "", sport: sports[0]?.title ?? "", facts: "", thoughts: "", image: "", source: "" };
+    updateEntries([...entries, next]);
+    setSelected(next.id);
+  }
+
+  function move(id: string, target: number) {
+    const from = visible.findIndex((item) => item.id === id);
+    if (from < 0 || from === target || target < 0 || target >= visible.length) return;
+    const next = visible.slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(target, 0, moved);
+    let index = 0;
+    updateEntries(entries.map((item) => item.category === category ? next[index++] : item));
+  }
+
+  function remove(item: Entry) {
+    if (item.category === "sport" && entries.some((other) => (other.category === "team" || other.category === "athlete") && other.sport === item.title)) {
+      setState("Move or remove this sport’s teams and athletes first.");
+      return;
+    }
+    updateEntries(entries.filter((other) => other.id !== item.id));
+    if (selected === item.id) setSelected("");
+  }
+
+  async function save(publish: boolean) {
+    setSaving(true);
+    setState(publish ? "Publishing…" : "Saving draft…");
+    try {
+      const result = await interestRequest<{ revision: number }>(listPath, { headers: headers(), method: "PUT", body: JSON.stringify({ entries, revision, publish }) });
+      setDraft({ entries, revision: result.revision });
+      setState(publish ? "Published." : "Draft saved.");
+    } catch (error) { setState((error as Error).message); }
+    finally { setSaving(false); }
+  }
+
+  return (
+    <main className="portfolio-shell py-14">
+      <h1 className="portfolio-title">Manage interests</h1>
+      <fieldset disabled={saving} className="mt-6 min-w-0">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview"}</Button>
+          <Button variant="outline" onClick={() => save(false)}>Save draft</Button>
+          <Button onClick={() => save(true)}>Publish</Button>
+          <Link href="/interests" className="portfolio-link px-2 text-sm">View published page</Link>
+        </div>
+        <p role="status" className="mt-3 min-h-6 text-sm text-muted">{state}</p>
+        {preview ? <InterestContent entries={entries} /> : (
+          <div className="mt-5 grid gap-6 lg:grid-cols-2">
+            <div className="grid content-start gap-3">
+              <label className="grid gap-1 text-sm">Category<select className="rounded-md border border-line bg-surface p-2" value={category} onChange={(e) => { setCategory(e.target.value as Category); setSelected(""); }}>{categories.map((kind) => <option key={kind} value={kind}>{labels[kind]}</option>)}</select></label>
+              <Button variant="outline" disabled={full || ((category === "team" || category === "athlete") && !sports.length)} onClick={add}>Add entry</Button>
+              {full && <p className="text-sm text-muted">This list is at its entry limit.</p>}
+              {(category === "team" || category === "athlete") && !sports.length && <p className="text-sm text-muted">Add a sport first.</p>}
+              <ol className="grid gap-2">
+                {visible.map((item, index) => (
+                  <li key={item.id} draggable={!saving} onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", item.id); setDragging(item.id); }} onDragEnd={() => setDragging("")} onDragOver={(e) => { if (dragging) e.preventDefault(); }} onDrop={(e) => { if (!dragging) return; e.preventDefault(); move(dragging, index); setDragging(""); }} className="portfolio-card flex flex-wrap items-center gap-2 p-2">
+                    <Button variant={selected === item.id ? "secondary" : "ghost"} aria-pressed={selected === item.id} className="min-w-0 flex-1 justify-start truncate" onClick={() => setSelected(item.id)}>{isRanked(category) && `#${index + 1} `}{item.title || "Untitled entry"}</Button>
+                    <Button size="sm" variant="ghost" disabled={index === 0} aria-label={`Move ${item.title || "entry"} up`} onClick={() => move(item.id, index - 1)}>↑</Button>
+                    <Button size="sm" variant="ghost" disabled={index === visible.length - 1} aria-label={`Move ${item.title || "entry"} down`} onClick={() => move(item.id, index + 1)}>↓</Button>
+                    <Button size="sm" variant="ghost" aria-label={`Remove ${item.title || "entry"}`} onClick={() => remove(item)}>Remove</Button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            {entry && <Editor key={entry.id} entry={entry} sports={sports} change={(patch) => {
+              setDraft((current) => current && ({ ...current, entries: current.entries.map((item) => {
+                if (item.id === entry.id) return { ...item, ...patch };
+                if (entry.category === "sport" && patch.title !== undefined && (item.category === "team" || item.category === "athlete") && item.sport === entry.title) return { ...item, sport: patch.title };
+                return item;
+              }) }));
+              setState("Unsaved changes");
+            }} />}
+          </div>
+        )}
+      </fieldset>
+    </main>
+  );
+}

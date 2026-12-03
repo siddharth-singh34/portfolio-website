@@ -35,6 +35,7 @@ from contextlib import closing
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
+from interests import interests_router
 
 # ---- Owner account (from environment; local-dev defaults shown) -------------
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "siddharth.singh341710@gmail.com").strip().lower()
@@ -227,3 +228,5 @@ def delete_blog(id: str, authorization: str = Header(default="")):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+app.include_router(interests_router(DB_PATH, require_admin, ADMIN_PASSWORD not in ("", "changeme")))
