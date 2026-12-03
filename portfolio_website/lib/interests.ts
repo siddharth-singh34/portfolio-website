@@ -27,12 +27,18 @@ export function artworkUrl(image: string) {
   return image.startsWith("/interests/artwork/") ? api + image : image;
 }
 
+export class InterestsRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export async function interestRequest<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(api + path, { cache: "no-store", ...options });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     const detail = typeof error?.detail === "string" ? error.detail : error?.detail?.[0]?.msg;
-    throw new Error(detail ?? "Interests is unavailable. Please try again.");
+    throw new InterestsRequestError(detail ?? "Interests is unavailable. Please try again.", response.status);
   }
   return response.json();
 }

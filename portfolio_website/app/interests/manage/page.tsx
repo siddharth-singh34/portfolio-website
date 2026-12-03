@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { categories, labels, isRanked, interestRequest, type Category, type Entry } from "@/lib/interests";
+import { categories, labels, isRanked, interestRequest, InterestsRequestError, type Category, type Entry } from "@/lib/interests";
 import { optimizeUpload, searchAniList } from "@/lib/interest-media";
 import { InterestContent } from "../interests-view";
 
@@ -70,16 +70,35 @@ export default function ManageInterests() {
   const [state, setState] = useState("Loading draft…");
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     interestRequest<Draft>(listPath, { headers: headers(), signal: controller.signal })
       .then((value) => { setDraft(value); setState(""); })
-      .catch((error) => { if (!controller.signal.aborted) setState(error.message); });
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        const code = error instanceof InterestsRequestError ? error.status : undefined;
+        setNeedsLogin(code === 401);
+        setState(code === 404 ? "The Interests editor is unavailable until the backend update is deployed." :
+          code === 401 ? "Sign in with the owner account to manage interests." :
+          "Couldn’t connect to the Interests editor.");
+      });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
-  if (!draft) return <main className="portfolio-shell py-14"><h1 className="portfolio-title">Manage interests</h1><p role="status" className="mt-5">{state}</p><Link href="/login" className="portfolio-link mt-4">Log in</Link></main>;
+  if (!draft) return (
+    <main className="portfolio-shell py-14">
+      <h1 className="portfolio-title">Manage interests</h1>
+      <p role="status" className="mt-5">{state}</p>
+      {needsLogin ? <Link href="/login" className="portfolio-link mt-4">Log in</Link> :
+        state !== "Loading draft…" && <Button variant="outline" className="mt-4" onClick={() => {
+          setState("Loading draft…");
+          setAttempt((value) => value + 1);
+        }}>Retry</Button>}
+    </main>
+  );
 
   const { entries, revision } = draft;
   const visible = entries.filter((entry) => entry.category === category);

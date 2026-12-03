@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, BookOpen, Clapperboard, ImageOff, Trophy } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -95,11 +95,13 @@ function Sports({ entries }: { entries: Entry[] }) {
   );
 }
 
-export function InterestContent({ entries, showContent = true }: { entries: Entry[]; showContent?: boolean }) {
+export function InterestContent({ entries, status }: { entries: Entry[]; status?: ReactNode }) {
   const [active, setActive] = useState("sports");
   function jumpToCategory(id: string) {
     setActive(id);
-    document.getElementById(`interest-tab-${id}`)?.focus();
+    const tab = document.getElementById(`interest-tab-${id}`);
+    tab?.focus({ preventScroll: true });
+    tab?.scrollIntoView({ block: "start" });
   }
 
   return (
@@ -113,17 +115,19 @@ export function InterestContent({ entries, showContent = true }: { entries: Entr
           </button>
         ))}
       </div>
-      {showContent && <Tabs value={active} onValueChange={setActive}>
+      <Tabs value={active} onValueChange={setActive}>
         <TabsList aria-label="Interest categories" className="h-auto flex-wrap">
-          {sections.map(({ id, title }) => <TabsTrigger id={`interest-tab-${id}`} key={id} value={id}>{title}</TabsTrigger>)}
+          {sections.map(({ id, title }) => <TabsTrigger id={`interest-tab-${id}`} key={id} value={id} className="scroll-mt-28">{title}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="sports" className="mt-6"><Sports entries={entries} /></TabsContent>
+        <TabsContent value="sports" className="mt-6">{status ?? <Sports entries={entries} />}</TabsContent>
         <TabsContent value="anime">
-          <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
-          <Ranking title="Top 10 anime characters" entries={entries.filter((entry) => entry.category === "character")} />
+          {status ?? <>
+            <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />
+            <Ranking title="Top 10 anime characters" entries={entries.filter((entry) => entry.category === "character")} />
+          </>}
         </TabsContent>
-        <TabsContent value="manga"><Ranking title="Top 10 manga" entries={entries.filter((entry) => entry.category === "manga")} /></TabsContent>
-      </Tabs>}
+        <TabsContent value="manga">{status ?? <Ranking title="Top 10 manga" entries={entries.filter((entry) => entry.category === "manga")} />}</TabsContent>
+      </Tabs>
     </>
   );
 }
@@ -144,10 +148,14 @@ export default function Interests() {
     <main className="portfolio-shell py-14 sm:py-20">
       <h1 className="portfolio-title">Beyond the Code</h1>
       <p className="mt-4 text-muted">A glimpse into what I enjoy outside academics and technology.</p>
-      <InterestContent entries={entries ?? []} showContent={entries !== null} />
-      {!entries && <div className="mt-5 text-sm text-muted" role="status">
-        {failed ? <button type="button" className="portfolio-link" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Couldn’t load interests. Retry</button> : "Loading published interests…"}
-      </div>}
+      <InterestContent entries={entries ?? []} status={entries === null ? (
+        <div className="portfolio-card p-5 text-sm text-muted" role="status">
+          {failed ? <>
+            <p>Published interests are temporarily unavailable.</p>
+            <button type="button" className="portfolio-link mt-2" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>Retry</button>
+          </> : "Loading published interests…"}
+        </div>
+      ) : undefined} />
     </main>
   );
 }
