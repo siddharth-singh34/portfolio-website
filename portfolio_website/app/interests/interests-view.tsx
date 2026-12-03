@@ -15,14 +15,12 @@ const sections = [
     credit: "Photo supplied by Siddharth Singh",
   },
   {
-    id: "anime", title: "Anime", description: "Stories and characters", image: "/interest-navigation/anime.webp",
-    credit: "Morevna Project, Episode 3", source: "https://morevnaproject.org/anime/episode-3/",
-    license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    id: "anime", title: "Anime", description: "Stories and characters", image: "/interest-navigation/anime-goku-jiren.webp",
+    credit: "Goku vs. Jiren artwork supplied by Siddharth Singh",
   },
   {
-    id: "manga", title: "Manga", description: "My favourite reads", image: "/interest-navigation/manga.webp",
-    credit: "Katsushika Hokusai, Hokusai Manga", source: "https://commons.wikimedia.org/wiki/File:Lutteurs_de_s%C3%BBmo_Hokusai_Manga.jpg",
-    license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+    id: "manga", title: "Manga", description: "My favourite reads", image: "/interest-navigation/manga-guts.webp",
+    credit: "Berserk panel supplied by Siddharth Singh",
   },
 ];
 
@@ -111,12 +109,8 @@ export function InterestContent({ entries, status }: { entries: Entry[]; status?
       <details className="w-fit text-xs text-muted">
         <summary className="cursor-pointer">Category artwork credits</summary>
         <ul className="mt-2 space-y-1 leading-relaxed">
-          {sections.map(({ id, credit, source, license, licenseUrl }) => (
-            <li key={id}>
-              {source ? <a href={source} className="underline underline-offset-2">{credit}</a> : credit}
-              {licenseUrl && <>{" · "}<a href={licenseUrl} className="underline underline-offset-2">{license}</a></>}
-              {" · Cropped and resized"}{id === "manga" && ", converted to monochrome"}
-            </li>
+          {sections.map(({ id, credit }) => (
+            <li key={id}>{credit} · Cropped and resized</li>
           ))}
         </ul>
       </details>
