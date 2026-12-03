@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { labels, interestRequest, InterestsRequestError, type Entry } from "@/lib/interests";
-import { optimizeUpload, searchAniList } from "@/lib/interest-media";
+import { importAniListRanking, optimizeUpload, searchAniList } from "@/lib/interest-media";
 import { InterestContent } from "../interests-view";
 
 type Draft = { entries: Entry[]; revision: number };
@@ -74,6 +74,8 @@ export default function ManageInterests() {
   const [preview, setPreview] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [rankLinks, setRankLinks] = useState("");
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -133,6 +135,30 @@ export default function ManageInterests() {
     if (selected === item.id) setSelected("");
   }
 
+  async function importRanking() {
+    if (category === "character") return;
+    setImporting(true);
+    setState("Checking AniList links…");
+    try {
+      const results = await importAniListRanking(category, rankLinks);
+      const next = results.map((result): Entry => {
+        const existing = visible.find((item) => item.source === result.source ||
+          item.title.toLowerCase() === result.title.toLowerCase());
+        return existing
+          ? { ...result, ...existing, source: existing.source || result.source }
+          : { ...result, id: crypto.randomUUID(), category, sport: "", thoughts: "" };
+      });
+      updateEntries([...entries.filter((item) => item.category !== category), ...next]);
+      setRankLinks("");
+      setSelected("");
+      setState(`Loaded ${next.length} ranked entries. Review your draft before publishing.`);
+    } catch (error) {
+      setState((error as Error).message);
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function save(publish: boolean) {
     setSaving(true);
     setState(publish ? "Publishing…" : "Saving draft…");
@@ -147,7 +173,7 @@ export default function ManageInterests() {
   return (
     <main className="portfolio-shell py-14">
       <h1 className="portfolio-title">Manage interests</h1>
-      <fieldset disabled={saving} className="mt-6 min-w-0">
+      <fieldset disabled={saving || importing} className="mt-6 min-w-0">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setPreview(!preview)}>{preview ? "Back to editing" : "Preview"}</Button>
           <Button variant="outline" onClick={() => save(false)}>Save draft</Button>
@@ -158,9 +184,20 @@ export default function ManageInterests() {
         {preview ? <InterestContent entries={entries} /> : (
           <div className="mt-5 grid gap-6 lg:grid-cols-2">
             <div className="grid content-start gap-3">
-              <label className="grid gap-1 text-sm">Category<select className="rounded-md border border-line bg-surface p-2" value={category} onChange={(e) => { setCategory(e.target.value as EditableCategory); setSelected(""); }}>{editableCategories.map((kind) => <option key={kind} value={kind}>{labels[kind]}</option>)}</select></label>
+              <label className="grid gap-1 text-sm">Category<select className="rounded-md border border-line bg-surface p-2" value={category} onChange={(e) => { setCategory(e.target.value as EditableCategory); setSelected(""); setRankLinks(""); }}>{editableCategories.map((kind) => <option key={kind} value={kind}>{labels[kind]}</option>)}</select></label>
               <Button variant="outline" disabled={full} onClick={add}>Add entry</Button>
               {full && <p className="text-sm text-muted">This list is at its entry limit.</p>}
+              {category !== "character" && (
+                <details className="portfolio-card p-3">
+                  <summary className="cursor-pointer text-sm font-medium">Import ranking</summary>
+                  <label className="mt-3 grid gap-2 text-sm">
+                    AniList links in rank order
+                    <Textarea value={rankLinks} onChange={(event) => setRankLinks(event.target.value)} rows={4} maxLength={5000} />
+                  </label>
+                  <p className="mt-2 text-xs text-muted">Paste one link per line. Importing replaces the selected ranking in your draft.</p>
+                  <Button className="mt-3" variant="outline" disabled={!rankLinks.trim()} onClick={importRanking}>Import into draft</Button>
+                </details>
+              )}
 
               <ol className="grid gap-2">
                 {visible.map((item, index) => (
