@@ -7,6 +7,7 @@ export default function ContactPage() {
   const contacts = [
     {
       id: "email",
+      iconColor: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
       label: "Email",
       value: "siddharth.singh341710@gmail.com",
       href: "mailto:siddharth.singh341710@gmail.com",
@@ -30,6 +31,7 @@ export default function ContactPage() {
     },
     {
       id: "linkedin",
+      iconColor: "bg-[#0a66c2] text-white",
       label: "LinkedIn",
       value: "linkedin.com/in/siddharth-singh-28697037b",
       href: "https://www.linkedin.com/in/siddharth-singh-28697037b/",
@@ -48,6 +50,7 @@ export default function ContactPage() {
     },
     {
       id: "github",
+      iconColor: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
       label: "GitHub",
       value: "github.com/siddharth-singh34",
       href: "https://github.com/siddharth-singh34",
@@ -87,7 +90,7 @@ export default function ContactPage() {
                 rel={c.external ? "noreferrer" : undefined}
               >
                 <CardContent className="flex items-center gap-4">
-                  <span className="bg-muted text-foreground flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${c.iconColor}`}>
                     {c.icon}
                   </span>
                   <span className="min-w-0">
