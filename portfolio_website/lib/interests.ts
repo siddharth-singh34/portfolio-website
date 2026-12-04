@@ -41,10 +41,11 @@ export function anilistCharacterImage(value: unknown) {
 export function readInterestNotes(value: string): InterestNotes {
   const header = value.startsWith(portraitHeader) ? portraitHeader : characterHeader;
   const lineEnd = value.indexOf("\n");
-  if (value.startsWith(header) && lineEnd !== -1) {
+  if (value.startsWith(header)) {
     try {
-      const record: unknown = JSON.parse(value.slice(header.length, lineEnd));
-      const thoughts = value.slice(lineEnd + 1);
+      // The API trims the trailing newline when there are no personal notes.
+      const record: unknown = JSON.parse(value.slice(header.length, lineEnd === -1 ? value.length : lineEnd));
+      const thoughts = lineEnd === -1 ? "" : value.slice(lineEnd + 1);
       if (header === characterHeader && typeof record === "string") {
         return { character: record, characterImage: "", thoughts };
       }
@@ -67,9 +68,10 @@ export function writeInterestNotes({ character, characterImage, thoughts }: Inte
   const name = character.trim();
   if (!name) return thoughts;
   const image = anilistCharacterImage(characterImage);
-  return image
-    ? `${portraitHeader}${JSON.stringify({ character: name, image })}\n${thoughts}`
-    : `${characterHeader}${JSON.stringify(name)}\n${thoughts}`;
+  const record = image
+    ? `${portraitHeader}${JSON.stringify({ character: name, image })}`
+    : `${characterHeader}${JSON.stringify(name)}`;
+  return thoughts ? `${record}\n${thoughts}` : record;
 }
 
 export function isRanked(category: Category) {

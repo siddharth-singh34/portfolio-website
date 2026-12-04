@@ -63,21 +63,21 @@ function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
           </span>
         </button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto motion-reduce:animate-none">
+      <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto [overflow-wrap:anywhere] motion-reduce:animate-none">
         <DialogTitle className="pr-6">{entry.title}</DialogTitle>
         <DialogDescription className="sr-only">Artwork, details and personal notes</DialogDescription>
         {entry.image && <div className="mx-auto w-full max-w-44"><Artwork entry={entry} /></div>}
-        {entry.facts && <p className="whitespace-pre-wrap break-words text-sm text-muted">{entry.facts}</p>}
+        {entry.facts && <p className="whitespace-pre-wrap text-sm text-muted">{entry.facts}</p>}
         {character && (
           <div className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3">
             {characterImage && <CharacterPortrait image={characterImage} alt={`Portrait of ${character}`} className="h-28 w-20" />}
             <div className="min-w-0">
               <h3 className="mb-1 text-xs font-medium text-muted">Favourite character</h3>
-              <p className="break-words font-semibold">{character}</p>
+              <p className="font-semibold">{character}</p>
             </div>
           </div>
         )}
-        {thoughts && <div><h3 className="mb-1 text-sm font-semibold">My thoughts</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{thoughts}</p></div>}
+        {thoughts && <div><h3 className="mb-1 text-sm font-semibold">My thoughts</h3><p className="whitespace-pre-wrap text-sm leading-relaxed">{thoughts}</p></div>}
         {entry.source && <a className="portfolio-link text-sm" href={entry.source} target="_blank" rel="noreferrer">Source <ArrowUpRight aria-hidden="true" className="size-3" /></a>}
       </DialogContent>
     </Dialog>
