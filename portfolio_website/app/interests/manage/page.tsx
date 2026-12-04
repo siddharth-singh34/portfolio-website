@@ -21,7 +21,7 @@ import { CharacterPortrait, InterestContent } from "../interests-view";
 
 type Draft = { entries: Entry[]; revision: number };
 type SearchResult = Awaited<ReturnType<typeof searchAniList>>[number];
-const listPath = "/admin/interests";
+const listPath = "/interests/editor";
 const editableCategories = ["anime", "manga"] as const;
 type EditableCategory = (typeof editableCategories)[number];
 

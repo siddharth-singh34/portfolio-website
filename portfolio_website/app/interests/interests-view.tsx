@@ -136,7 +136,7 @@ export default function Interests() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    interestRequest<Entry[]>("/interests", { signal: controller.signal })
+    interestRequest<Entry[]>("/interests", { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
       .then(setEntries)
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();

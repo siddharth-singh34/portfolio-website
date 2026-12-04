@@ -78,10 +78,8 @@ export function isRanked(category: Category) {
   return category === "anime" || category === "character" || category === "manga";
 }
 
-const api = process.env.NEXT_PUBLIC_API_URL ?? "https://portfolio-backend-o2f1.onrender.com";
-
 export function artworkUrl(image: string) {
-  return image.startsWith("/interests/artwork/") ? api + image : image;
+  return image.startsWith("/interests/artwork/") ? "/api" + image : image;
 }
 
 export class InterestsRequestError extends Error {
@@ -91,7 +89,7 @@ export class InterestsRequestError extends Error {
 }
 
 export async function interestRequest<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(api + path, { cache: "no-store", ...options });
+  const response = await fetch("/api" + path, { cache: "no-store", ...options });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     const detail = typeof error?.detail === "string" ? error.detail : error?.detail?.[0]?.msg;

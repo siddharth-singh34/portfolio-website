@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
   "name": "portfolio-website",
   "compatibility_date": "2026-06-26",
   "compatibility_flags": [
@@ -19,6 +19,10 @@
   "images": {
     "binding": "IMAGES"
   },
+  "durable_objects": {
+    "bindings": [{ "name": "INTERESTS_STORE", "class_name": "InterestsStore" }]
+  },
+  "migrations": [{ "tag": "interests-v1", "new_sqlite_classes": ["InterestsStore"] }],
   "observability": {
     "enabled": true
   }
