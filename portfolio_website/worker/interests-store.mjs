@@ -1,4 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
+import { MAX_INTEREST_THOUGHTS_LENGTH, readInterestNotes, writeInterestNotes } from "../lib/interests.ts";
+import favouriteCharacters from "./favourite-characters.json";
 import recoveredInterests from "./recovered-interests.json";
 
 const categories = new Set(["sport", "team", "athlete", "anime", "character", "manga"]);
@@ -6,6 +8,8 @@ const rankedCategories = ["anime", "character", "manga"];
 const mediaPrefix = "data:image/webp;base64,";
 const fieldLimits = { title: 200, sport: 80, facts: 2000, thoughts: 5000, image: 410000, source: 2048 };
 const idPattern = /^[a-zA-Z0-9-]{1,64}$/;
+const characterUpdateKey = "migration:favourite-characters:2026-12-04";
+const characterPicks = new Map(Object.entries(favouriteCharacters));
 
 function reply(body, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -91,16 +95,45 @@ async function replaceEntries(storage, group, rows) {
   if (rows.length) await storage.put(next);
 }
 
+function withFavouriteCharacter(row) {
+  const pick = characterPicks.get(row.entry.id);
+  if (!pick) return row;
+  const notes = readInterestNotes(row.entry.thoughts);
+  const thoughts = writeInterestNotes({ ...notes, ...pick });
+  if (thoughts === row.entry.thoughts ||
+      (thoughts.length > MAX_INTEREST_THOUGHTS_LENGTH && Array.from(thoughts).length > MAX_INTEREST_THOUGHTS_LENGTH)) return row;
+  return { ...row, entry: { ...row.entry, thoughts } };
+}
+
 export class InterestsStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
-      if (await ctx.storage.get("revision") !== undefined) return;
-      const rows = recoveredInterests.map((entry, position) => ({ entry, position, hash: "" }));
+      if (await ctx.storage.get(characterUpdateKey)) return;
       await ctx.storage.transaction(async (txn) => {
-        await replaceEntries(txn, "published", rows);
-        await replaceEntries(txn, "draft", rows);
-        await txn.put("revision", 0);
+        const revision = await txn.get("revision");
+        if (revision === undefined) {
+          const rows = recoveredInterests.map((entry, position) => withFavouriteCharacter({ entry, position, hash: "" }));
+          await replaceEntries(txn, "published", rows);
+          await replaceEntries(txn, "draft", rows);
+          await txn.put("revision", 0);
+        } else {
+          let changed = false;
+          for (const group of ["published", "draft"]) {
+            const rows = await txn.list({ prefix: `${group}:` });
+            const updates = {};
+            for (const [key, row] of rows) {
+              const updated = withFavouriteCharacter(row);
+              if (updated !== row) updates[key] = updated;
+            }
+            if (Object.keys(updates).length) {
+              await txn.put(updates);
+              changed = true;
+            }
+          }
+          if (changed) await txn.put("revision", revision + 1);
+        }
+        await txn.put(characterUpdateKey, true);
       });
     });
   }
