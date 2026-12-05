@@ -32,6 +32,7 @@ export const projects: Project[] = [
     description: "Explore football data through player comparisons, configurable ranking views, and scouting workflows. A Cloudflare Worker serves the API, backed by PostgreSQL on Supabase. The interface shows where source data is missing.",
     tags: ["React", "TypeScript", "Recharts", "Supabase", "PostgreSQL"],
     repository: "https://github.com/siddharth-singh34/football-analytical-platform",
+    demo: { href: "https://football-analytical-platform.siddharth-singh341710.workers.dev/", label: "Live site" },
     image: { src: "/projects/football-analytics.webp", alt: "Football Analytics player comparison page with player selectors and season statistics" },
   },
   {
