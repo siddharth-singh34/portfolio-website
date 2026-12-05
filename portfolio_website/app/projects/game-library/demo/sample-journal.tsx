@@ -95,7 +95,7 @@ export default function SampleJournal() {
       <Tabs defaultValue={checkpoints[0].id} className="min-w-0 gap-4">
         <TabsList aria-label="Save checkpoints" className="h-auto w-full flex-wrap justify-start sm:w-fit">
           {checkpoints.map(({ id, title }) => (
-            <TabsTrigger key={id} value={id} className="min-h-9 whitespace-normal px-3">{title}</TabsTrigger>
+            <TabsTrigger key={id} value={id} className="min-h-9 flex-none whitespace-nowrap px-3">{title}</TabsTrigger>
           ))}
         </TabsList>
         {checkpoints.map(({ id, party }, index) => (

@@ -121,7 +121,7 @@ export default function SportsShowcase({ active, onChange }: { active: SportId; 
             <section aria-label={`How I got into ${sport.name}`} className={`relative mb-7 grid gap-4 ${stories.length > 1 ? "sm:grid-cols-2" : "max-w-2xl"}`}>
               {stories.map(({ heading, text }) => (
                 <div key={heading} className="flex flex-col gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-4 sm:px-5">
-                  <h3 className="text-base font-semibold text-[var(--sports-accent)]">{heading}</h3>
+                  <h3 className={`${styles.storyHeading} font-semibold`}>{heading}</h3>
                   <p className={`${styles.secondary} text-sm leading-7`}>{text}</p>
                 </div>
               ))}
