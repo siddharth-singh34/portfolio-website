@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ImageOff } from "lucide-react";
+import { ArrowUpRight, ImageOff, Link2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { artworkUrl, type Entry, interestRequest, readInterestNotes } from "@/lib/interests";
 import SportsShowcase from "./sports-showcase";
+import { sports, type SportId } from "./sports-data";
 import styles from "./interest-navigation.module.css";
 
 const sections = [
@@ -22,6 +23,19 @@ const sections = [
 ];
 
 const medals = ["bg-amber-200 text-amber-950", "bg-slate-200 text-slate-950", "bg-orange-200 text-orange-950"];
+
+function subscribeToFragment(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function readFragment() {
+  return window.location.hash.slice(1);
+}
+
+function emptyFragment() {
+  return "";
+}
 
 function Artwork({ entry }: { entry: Entry }) {
   const [failedUrl, setFailedUrl] = useState("");
@@ -50,7 +64,7 @@ export function CharacterPortrait({ image, alt = "", className }: { image: strin
 }
 
 function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
-  const { character, characterImage, thoughts } = readInterestNotes(entry.thoughts);
+  const { character, characterImage, characterReason, thoughts } = readInterestNotes(entry.thoughts);
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -74,6 +88,12 @@ function EntryCard({ entry, rank }: { entry: Entry; rank?: number }) {
             <div className="min-w-0">
               <h3 className="mb-1 text-xs font-medium text-muted">Favourite character</h3>
               <p className="font-semibold">{character}</p>
+              {characterReason?.trim() && (
+                <div className="mt-3">
+                  <h4 className="text-xs font-medium text-muted">Why I picked them</h4>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{characterReason}</p>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -103,11 +123,47 @@ function Ranking({ title, entries }: { title: string; entries: Entry[] }) {
   );
 }
 
-export function InterestContent({ entries, status }: { entries: Entry[]; status?: ReactNode }) {
-  const [active, setActive] = useState("sports");
+export function InterestContent({ entries, status, shareable = false }: {
+  entries: Entry[];
+  status?: ReactNode;
+  shareable?: boolean;
+}) {
+  const fragment = useSyncExternalStore(subscribeToFragment, readFragment, emptyFragment);
+  const [previewCategory, setPreviewCategory] = useState("sports");
+  const [previewSport, setPreviewSport] = useState<SportId>("football");
+  const [shareFeedback, setShareFeedback] = useState<{ fragment: string; message: string }>();
+  const linkedCategory = fragment === "anime" || fragment === "manga" ? fragment : "sports";
+  const linkedSport = sports.find(({ id }) => id === fragment)?.id ?? "football";
+  const active = shareable ? linkedCategory : previewCategory;
+  const activeSport = shareable ? linkedSport : previewSport;
+  const activeFragment = active === "sports" ? activeSport : active;
+
+  function chooseCategory(category: string) {
+    setShareFeedback(undefined);
+    if (shareable) window.location.hash = category;
+    else setPreviewCategory(category);
+  }
+
+  function chooseSport(sport: SportId) {
+    setShareFeedback(undefined);
+    if (shareable) window.location.hash = sport;
+    else setPreviewSport(sport);
+  }
+
+  async function copyLink() {
+    const url = new URL(window.location.href);
+    url.hash = activeFragment;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShareFeedback({ fragment: activeFragment, message: "Link copied" });
+    } catch {
+      window.location.hash = activeFragment;
+      setShareFeedback({ fragment: activeFragment, message: "Copy the link from the address bar." });
+    }
+  }
 
   return (
-    <Tabs value={active} onValueChange={setActive} data-category={active} className={`${styles.navigation} mt-5 gap-4`}>
+    <Tabs value={active} onValueChange={chooseCategory} activationMode="manual" data-category={active} className={`${styles.navigation} mt-5 gap-3`}>
       <TabsList aria-label="Interest categories" className="grid h-auto w-full grid-cols-3 items-stretch gap-2.5 bg-transparent p-0 sm:gap-3">
         {sections.map(({ id, title, description, image }) => (
           <TabsTrigger key={id} value={id} data-category={id} aria-label={title} className={styles.card}>
@@ -121,7 +177,17 @@ export function InterestContent({ entries, status }: { entries: Entry[]; status?
           </TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value="sports" className={styles.panel}><SportsShowcase /></TabsContent>
+      {shareable && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <button type="button" className="portfolio-link px-1 py-1" onClick={copyLink}>
+            <Link2 aria-hidden="true" className="size-3.5" /> Copy link
+          </button>
+          <span role="status" className="text-muted">
+            {shareFeedback?.fragment === activeFragment && shareFeedback.message}
+          </span>
+        </div>
+      )}
+      <TabsContent value="sports" className={styles.panel}><SportsShowcase active={activeSport} onChange={chooseSport} /></TabsContent>
       <TabsContent value="anime" className={styles.panel}>
         {status ?? <Ranking title="Top 10 anime" entries={entries.filter((entry) => entry.category === "anime")} />}
       </TabsContent>
@@ -146,7 +212,7 @@ export default function Interests() {
     <main className="portfolio-shell scroll-mt-28 pb-14 pt-9 sm:pb-20 sm:pt-12">
       <h1 className="portfolio-title scroll-mt-28">Beyond the Code</h1>
       <p className="mt-4 text-muted">A glimpse into what I enjoy outside academics and technology.</p>
-      <InterestContent entries={entries ?? []} status={entries === null ? (
+      <InterestContent shareable entries={entries ?? []} status={entries === null ? (
         <div className="portfolio-card p-5 text-sm text-muted" role="status">
           {failed ? <>
             <p>Published interests are temporarily unavailable.</p>

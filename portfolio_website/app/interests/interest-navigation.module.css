@@ -119,6 +119,16 @@
 
 .panel > section:first-child { margin-top: 0; }
 
+@media (min-width: 640px) {
+  .artwork {
+    height: clamp(9rem, 23vw, 18rem);
+    aspect-ratio: auto;
+  }
+
+  .card[data-category="sports"] .image { object-position: center 58%; }
+  .card[data-category="manga"] .image { object-position: center 45%; }
+}
+
 @media (max-width: 359px) {
   .caption { padding-inline: .45rem; }
   .caption::after { inset-inline: .45rem; }

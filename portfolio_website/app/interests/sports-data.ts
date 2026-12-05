@@ -9,6 +9,7 @@ export type Subject = {
   artwork: string;
   credit?: Credit;
   photo?: { alt: string; width: number; height: number; position?: string };
+  story?: { heading: string; text: string };
   emblem?: { artwork: string; alt: string; width: number; height: number; credit: Credit };
   identitySource?: string;
 };
@@ -21,6 +22,8 @@ type Sport = {
   team?: Subject;
   athletes: Subject[];
 };
+
+export type SportId = Sport["id"];
 
 export const sports: Sport[] = [
   {
@@ -48,6 +51,10 @@ export const sports: Sport[] = [
           alt: "Kevin De Bruyne lifts the Champions League trophy in his Manchester City kit.",
           width: 2400, height: 1600, position: "35% center",
         },
+        story: {
+          heading: "Why De Bruyne became my favourite",
+          text: "Around 2016, Sergio Agüero was my favourite City player. Then I started watching Kevin De Bruyne, and something changed for me. I loved the way he could split a defence with one pass and make it look so calm and effortless. I admired his character on and off the pitch, too. To me, he’s the best example of what it looks like to keep going after rejection.",
+        },
         highlights: ["Won six Premier League titles with Manchester City.", "Helped City win its first Champions League title as part of the 2022–23 treble.", "Named PFA Players’ Player of the Year in 2019–20 and 2020–21."],
         source: "https://www.mancity.com/mancitylegends/kevin-de-bruyne",
       },
@@ -57,6 +64,10 @@ export const sports: Sport[] = [
         photo: {
           alt: "Lionel Messi holds the World Cup trophy above his head in front of Argentina supporters.",
           width: 4096, height: 2731,
+        },
+        story: {
+          heading: "How Messi got me into football",
+          text: "When I was little, I got an iPad and opened YouTube. I found football compilations about Messi and watched him dribble past everyone like he could defy physics. That was when I fell in love with football. I cried when Argentina lost the World Cup final in 2014. In 2022, I cried all over again, this time because they’d won.",
         },
         highlights: ["Captained Argentina to the 2022 FIFA World Cup title.", "Won the World Cup Golden Ball in both 2014 and 2022."],
         source: "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/lionel-messi-argentina-quotes-records",
@@ -87,6 +98,10 @@ export const sports: Sport[] = [
         photo: {
           alt: "Giannis Antetokounmpo smiles while holding the NBA championship and Finals MVP trophies.",
           width: 640, height: 800, position: "center top",
+        },
+        story: {
+          heading: "How I got into the NBA",
+          text: "I was bored during COVID and started following the NBA properly. Giannis’s story, from selling things on the streets of Athens to leading the Bucks, really inspired me. Then I watched him win the championship on TV in 2021. Just wow.",
         },
         highlights: ["Won back-to-back NBA MVP awards in 2019 and 2020.", "Won the 2021 NBA championship and Finals MVP, scoring 50 points in the clinching game."],
         source: "https://www.nba.com/news/giannis-wins-2021-finals-mvp",
@@ -123,6 +138,10 @@ export const sports: Sport[] = [
         photo: {
           alt: "Max Verstappen raises his trophy on the 2021 Abu Dhabi Grand Prix podium.",
           width: 980, height: 600, position: "35% center",
+        },
+        story: {
+          heading: "Why I picked Verstappen",
+          text: "It seemed like everyone was supporting Hamilton, so I picked Verstappen because I wanted to be different. It stuck. What a man, what a racer.",
         },
         highlights: ["Won four consecutive Formula 1 drivers’ championships from 2021 to 2024.", "Won 19 of 23 Grands Prix in the 2023 season.", "Made his Formula 1 race debut at 17."],
         source: "https://www.formula1.com/en/drivers/max-verstappen",

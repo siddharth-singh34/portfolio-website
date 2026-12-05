@@ -10,6 +10,7 @@ import {
   interestRequest,
   InterestsRequestError,
   labels,
+  MAX_CHARACTER_REASON_LENGTH,
   MAX_FAVOURITE_CHARACTER_LENGTH,
   MAX_INTEREST_THOUGHTS_LENGTH,
   readInterestNotes,
@@ -144,6 +145,14 @@ function Editor({ entry, change }: { entry: Entry; change: (patch: Partial<Entry
       <FavouriteCharacterField character={notes.character} image={notes.characterImage} onChange={(character, characterImage) => {
         change({ thoughts: writeInterestNotes({ ...notes, character, characterImage }) });
       }} />
+      {notes.character && (
+        <label className="grid gap-1 text-sm">
+          Why I picked them <span className="text-xs text-muted">Optional. Shown beside this character on the published title.</span>
+          <Textarea rows={3} maxLength={MAX_CHARACTER_REASON_LENGTH} value={notes.characterReason ?? ""} onChange={(e) => {
+            change({ thoughts: writeInterestNotes({ ...notes, characterReason: e.target.value }) });
+          }} />
+        </label>
+      )}
       <label className="grid gap-1 text-sm">Personal thoughts<Textarea maxLength={MAX_INTEREST_THOUGHTS_LENGTH} value={notes.thoughts} onChange={(e) => change({ thoughts: writeInterestNotes({ ...notes, thoughts: e.target.value }) })} /></label>
       <label className="grid gap-1 text-sm">Source URL<Input type="url" value={entry.source} onChange={(e) => change({ source: e.target.value })} /></label>
       <label className="grid gap-1 text-sm">Artwork URL<Input type="url" value={entry.image.startsWith("data:") ? "" : entry.image} onChange={(e) => change({ image: e.target.value })} /></label>

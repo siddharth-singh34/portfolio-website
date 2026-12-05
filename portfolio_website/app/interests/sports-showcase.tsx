@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { sports, type Subject } from "./sports-data";
+import { sports, type SportId, type Subject } from "./sports-data";
 import styles from "./sports-showcase.module.css";
 
 function Credit({ credit, onStage = false }: { credit: NonNullable<Subject["credit"]>; onStage?: boolean }) {
@@ -94,9 +94,12 @@ function SportsCard({ subject, team = false }: { subject: Subject; team?: boolea
   );
 }
 
-export default function SportsShowcase() {
+export default function SportsShowcase({ active, onChange }: { active: SportId; onChange: (value: SportId) => void }) {
   return (
-    <Tabs defaultValue={sports[0].id} className="gap-3">
+    <Tabs value={active} onValueChange={(value) => {
+      const sport = sports.find(({ id }) => id === value);
+      if (sport) onChange(sport.id);
+    }} activationMode="manual" className="gap-3">
       <TabsList aria-label="Choose a sport" className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1 sm:grid-cols-4">
         {sports.map((sport) => (
           <TabsTrigger key={sport.id} value={sport.id} data-sport={sport.id} className={`${styles.tab} h-10 motion-reduce:transition-none`}>
@@ -104,13 +107,26 @@ export default function SportsShowcase() {
           </TabsTrigger>
         ))}
       </TabsList>
-      {sports.map((sport) => (
+      {sports.map((sport) => {
+        const stories = sport.athletes.flatMap(({ story }) => story ? [story] : []);
+        if (sport.id === "football") stories.reverse();
+        return (
         <TabsContent key={sport.id} value={sport.id} data-sport={sport.id} className={`${styles.stage} isolate overflow-hidden rounded-3xl border p-4 sm:p-7 lg:p-9`}>
           <div className={styles.markings} aria-hidden="true"><i /><i /><i /></div>
           <header className="relative mb-6 max-w-xl">
             <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">{sport.heading}</h2>
             <p className={`mt-2 text-sm leading-relaxed sm:text-base ${styles.secondary}`}>{sport.description}</p>
           </header>
+          {!!stories.length && (
+            <section aria-label={`How I got into ${sport.name}`} className={`relative mb-7 grid gap-4 ${stories.length > 1 ? "sm:grid-cols-2" : "max-w-2xl"}`}>
+              {stories.map(({ heading, text }) => (
+                <div key={heading} className="flex flex-col gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-4 sm:px-5">
+                  <h3 className="text-base font-semibold text-[var(--sports-accent)]">{heading}</h3>
+                  <p className={`${styles.secondary} text-sm leading-7`}>{text}</p>
+                </div>
+              ))}
+            </section>
+          )}
           <div className="relative grid gap-5">
             {sport.team && <SportsCard subject={sport.team} team />}
             <div className={`grid gap-5 ${sport.athletes.length > 1 ? "sm:grid-cols-2" : "max-w-md"}`}>
@@ -118,7 +134,8 @@ export default function SportsShowcase() {
             </div>
           </div>
         </TabsContent>
-      ))}
+        );
+      })}
     </Tabs>
   );
 }

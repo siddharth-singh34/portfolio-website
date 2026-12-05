@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Play } from "lucide-react";
 import type { Project } from "../projects/data";
 
 export default function ProjectCard({ project }: { project: Project }) {
@@ -15,23 +16,29 @@ export default function ProjectCard({ project }: { project: Project }) {
           <span>{project.kind}</span>
           <span className={project.status === "In development" ? "portfolio-accent" : ""}>{project.status}</span>
         </div>
-        <h3 className="mt-3 text-2xl font-semibold tracking-tight">
-          {project.repository ? (
-            <a href={project.repository} target="_blank" rel="noreferrer" className="project-repository">
-              {project.title}<ArrowUpRight aria-hidden="true" className="ml-2 inline size-4 align-baseline text-faint" />
-              <span className="sr-only"> on GitHub (opens in a new tab)</span>
-            </a>
-          ) : project.title}
-        </h3>
+        <h3 className="mt-3 text-2xl font-semibold tracking-tight">{project.title}</h3>
         <p className="mt-3 text-sm leading-7 text-muted">{project.description}</p>
         <ul aria-label="Technologies" className="mt-5 flex flex-wrap gap-2">
           {project.tags.map((tag) => <li key={tag} className="portfolio-tag">{tag}</li>)}
         </ul>
-        {project.demo && (
-          <div className="mt-auto pt-5">
-            <a className="project-demo portfolio-link" href={project.demo.href} target="_blank" rel="noreferrer">
-              {project.demo.label}<ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
+        {(project.sample || project.repository || project.demo) && (
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5 text-sm">
+            {project.sample && (
+              <Link className="project-demo portfolio-primary" href={project.sample}>
+                <Play aria-hidden="true" className="size-4" /> Try a sample save
+              </Link>
+            )}
+            {project.repository && (
+              <a className="project-repository portfolio-link" href={project.repository} target="_blank" rel="noreferrer">
+                GitHub<ArrowUpRight aria-hidden="true" className="size-4" />
+                <span className="sr-only"> for {project.title} (opens in a new tab)</span>
+              </a>
+            )}
+            {project.demo && (
+              <a className="project-demo portfolio-link" href={project.demo.href} target="_blank" rel="noreferrer">
+                {project.demo.label}<ArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+            )}
           </div>
         )}
       </div>

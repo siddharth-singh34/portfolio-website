@@ -6,6 +6,7 @@ export type Project = {
   description: string;
   tags: string[];
   repository?: string;
+  sample?: string;
   demo?: { href: string; label: string };
   image?: { src: string; alt: string };
 };
@@ -19,6 +20,7 @@ export const projects: Project[] = [
     description: "Turn Pokémon save files into a playable history you can browse. Import a save to inspect your party and PC boxes, compare team checkpoints, and revisit Hall of Fame records. The Pokémon journal is live, with other platforms planned.",
     tags: ["JavaScript", "Web Crypto", "Cloudflare Workers", "D1"],
     repository: "https://github.com/siddharth-singh34/game-library",
+    sample: "/projects/game-library/demo",
     demo: { href: "https://game-library.siddharth-singh341710.workers.dev/", label: "Live site · owner sign-in" },
     image: { src: "/projects/game-library.webp", alt: "Game Library dashboard showing the Nintendo 3DS Pokémon collection" },
   },

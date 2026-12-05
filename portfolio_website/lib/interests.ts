@@ -19,8 +19,9 @@ export type Entry = {
 
 export const MAX_INTEREST_THOUGHTS_LENGTH = 5000;
 export const MAX_FAVOURITE_CHARACTER_LENGTH = 100;
+export const MAX_CHARACTER_REASON_LENGTH = 600;
 
-type InterestNotes = { character: string; characterImage: string; thoughts: string };
+type InterestNotes = { character: string; characterImage: string; characterReason?: string; thoughts: string };
 
 // Store favourite picks alongside notes while preserving compatibility with the deployed entries API.
 const characterHeader = "portfolio:favourite-character:v1 ";
@@ -54,6 +55,7 @@ export function readInterestNotes(value: string): InterestNotes {
         return {
           character: record.character,
           characterImage: anilistCharacterImage("image" in record ? record.image : null),
+          ...("reason" in record && typeof record.reason === "string" ? { characterReason: record.reason } : {}),
           thoughts,
         };
       }
@@ -64,12 +66,12 @@ export function readInterestNotes(value: string): InterestNotes {
   return { character: "", characterImage: "", thoughts: value };
 }
 
-export function writeInterestNotes({ character, characterImage, thoughts }: InterestNotes) {
+export function writeInterestNotes({ character, characterImage, characterReason, thoughts }: InterestNotes) {
   const name = character.trim();
   if (!name) return thoughts;
   const image = anilistCharacterImage(characterImage);
-  const record = image
-    ? `${portraitHeader}${JSON.stringify({ character: name, image })}`
+  const record = image || characterReason
+    ? `${portraitHeader}${JSON.stringify({ character: name, image, ...(characterReason ? { reason: characterReason } : {}) })}`
     : `${characterHeader}${JSON.stringify(name)}`;
   return thoughts ? `${record}\n${thoughts}` : record;
 }
